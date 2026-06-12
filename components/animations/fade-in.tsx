@@ -1,0 +1,27 @@
+"use client";
+
+import { motion } from "framer-motion";
+import { cn } from "@/lib/utils";
+
+export function FadeIn({
+  children,
+  className,
+  delay = 0,
+  y = 10,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  delay?: number;
+  y?: number;
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, ease: "easeOut", delay }}
+      className={cn(className)}
+    >
+      {children}
+    </motion.div>
+  );
+}

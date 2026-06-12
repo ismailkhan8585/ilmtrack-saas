@@ -1,0 +1,54 @@
+@import "tailwindcss";
+@import "../styles/animations.css";
+
+:root {
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --brand-primary: #1e3a5f;
+  --brand-accent: #f4a829;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-300: #a5b4fc;
+  --color-brand-400: #818cf8;
+  --color-brand-500: #1e3a5f;
+  --color-brand-600: #172d4a;
+  --color-brand-700: #112236;
+  --color-brand-800: #0c1829;
+  --color-brand-900: #07101c;
+  --color-gold-400: #fbbf24;
+  --color-gold-500: #f4a829;
+  --color-gold-600: #d97706;
+  --color-surface: #ffffff;
+  --color-surface-secondary: #f8fafc;
+  --color-surface-tertiary: #f1f5f9;
+  --color-surface-border: #e2e8f0;
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-plus-jakarta);
+  --font-urdu: var(--font-noto-nastaliq);
+  --font-mono: var(--font-jetbrains);
+}
+
+.dark {
+  --background: #0f172a;
+  --foreground: #f8fafc;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-plus-jakarta), sans-serif;
+}
+
+.font-urdu {
+  font-family: var(--font-noto-nastaliq), serif;
+}
