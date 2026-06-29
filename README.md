@@ -1,120 +1,78 @@
-# IlmTrack — School Management SaaS
+# IlmTrack
 
-**Smart School Management for Every Institution**
+A school management system for schools, madrassas, and tuition academies in Pakistan. Provides role-based dashboards for managing students, attendance, fees, exams, results, timetables, and notices.
 
-Pakistan-focused school management platform for schools, madrassas, and tuition academies.
+## Tech Stack
 
-- **Domain:** [ilmtrack.pk](https://ilmtrack.pk)
-- **Stack:** Next.js 16, TypeScript, Tailwind CSS, Prisma, PostgreSQL, NextAuth.js
+- **Framework:** Next.js 16 (App Router) + TypeScript
+- **UI:** React 19, Tailwind CSS 4, Radix UI, lucide-react
+- **Database:** PostgreSQL with Prisma ORM
+- **Auth:** Auth.js (NextAuth v5) — credentials provider with bcrypt
+- **Forms:** React Hook Form + Zod
+- **PDF:** @react-pdf/renderer (receipts, report cards)
+- **Charts/Tables:** Recharts, TanStack Table
+- **Uploads:** Cloudinary (optional, falls back to placeholder URL if not configured)
 
-## Features
+## Roles
 
-- Role-based dashboards (Super Admin, School Admin, Teacher, Parent, Student)
-- **Student CRUD** with profile page (fees, attendance, results tabs)
-- **TanStack Table** for students (sort, row actions)
-- **Fee collection** with student search, fee selection, receipt preview modal
-- **PDF fee receipts** and **PDF report cards** (`@react-pdf/renderer`)
-- **Results entry** with live grade calculation
-- **Classes, exams, notices** management UIs
-- **Fee defaulters** report with totals
-- Attendance grid with bulk marking
-- SEO-optimized landing page with JSON-LD
-- Cloudinary upload API (photos, receipts, notices)
-- Security headers, rate limiting, audit logs
-- JazzCash / EasyPaisa / Twilio stubs
+| Role | Access |
+|---|---|
+| **Super Admin** | Registers schools, views platform-level metrics |
+| **School Admin** | Full operational control of their assigned school |
+| **Teacher** | Marks attendance, enters results, views own timetable |
+| **Parent** | Views linked children's fees, results, attendance, notices |
+| **Student** | Views own timetable, notices, and results |
 
-## Quick Start
+All API routes are scoped by `schoolId` and enforce role checks via `requireAuth`. Route-level protection is handled in `proxy.ts`.
 
-### 1. Install dependencies
+## Core Features
+
+- Student, teacher, class, and subject management
+- Attendance marking with bulk upsert
+- Fee structure setup, monthly fee generation, collection, ledger, defaulters, and PDF receipts
+- Exam creation, marks entry with auto-calculated grades, and PDF report cards
+- Timetable management
+- School-wide notices with optional role targeting
+- Fee and attendance reporting dashboards
+- Audit logging for sensitive actions (student CRUD, attendance, results, fee collection)
+- Login attempt tracking with account lockout after 5 failed attempts
+
+## Getting Started
 
 ```bash
-cd ilmtrack
+# Install dependencies
 npm install
-```
 
-### 2. Configure environment
-
-```bash
+# Set up environment variables
 cp .env.example .env
-```
+# Fill in DATABASE_URL, NEXTAUTH_SECRET, NEXTAUTH_URL
 
-Set `DATABASE_URL` to your PostgreSQL connection string (local or [Railway](https://railway.app)).
+# Generate Prisma client and push schema
+npm run db:generate
+npm run db:push
 
-### 3. Database setup
+# (Optional) Seed demo data
+npm run db:seed
 
-```bash
-npx prisma db push
-npx prisma db seed
-```
-
-### 4. Run development server
-
-```bash
+# Run the dev server
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000)
+## Environment Variables
 
-## PDF Endpoints
 
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/api/fees/receipt` | POST | Generate fee receipt PDF (body: `studentId`, `feeIds`, `receiptNumber`, `discount`, `paymentMethod`) |
-| `/api/results/report-card?studentId=&examId=` | GET | Download report card PDF |
-
-## Demo Accounts (after seed)
-
-| Role         | Email                    | Password     |
-|--------------|--------------------------|--------------|
-| Super Admin  | superadmin@ilmtrack.pk   | password123  |
-| School Admin | admin@demoschool.pk      | password123  |
-| Teacher      | teacher@demoschool.pk    | password123  |
-| Parent       | parent@demoschool.pk     | password123  |
-| Student      | student@demoschool.pk    | password123  |
-
-## Deployment
-
-### Vercel (Frontend)
-
-1. Import the `ilmtrack` folder as a Next.js project
-2. Add all environment variables from `.env.example`
-3. Set build command: `npm run build`
-
-### Railway (PostgreSQL)
-
-1. Create a PostgreSQL service
-2. Copy `DATABASE_URL` to Vercel env vars
-3. Run migrations: `npx prisma db push` (CI or one-off)
 
 ## Project Structure
 
 ```
-ilmtrack/
-├── app/                    # Next.js App Router
-│   ├── (auth)/             # Login, forgot password
-│   ├── school-admin/       # School admin modules
-│   ├── super-admin/        # Platform admin
-│   ├── teacher/ parent/ student/
-│   └── api/                # REST API routes
-├── components/             # UI, landing, charts, layout
-├── lib/                    # Auth, Prisma, utils, validations
-├── prisma/                 # Schema + seed
-└── styles/                 # Fonts, animations
+app/             → Routes, layouts, and API handlers (App Router)
+components/      → UI primitives, dashboard shell, domain components
+lib/             → Auth, Prisma client, validation, PDF, security helpers
+prisma/          → Schema and seed script
+proxy.ts         → Edge route guard (auth + role-based redirects)
 ```
 
-## Scripts
 
-| Command           | Description                |
-|-------------------|----------------------------|
-| `npm run dev`     | Start dev server           |
-| `npm run build`   | Production build           |
-| `npm run db:push` | Sync Prisma schema to DB   |
-| `npm run db:seed` | Seed demo data             |
 
-## Brand
 
-- Primary: `#1E3A5F`
-- Accent: `#F4A829`
-- Fonts: Plus Jakarta Sans, Inter, Noto Nastaliq Urdu
 
-Made with ❤️ in Pakistan
