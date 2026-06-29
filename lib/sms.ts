@@ -8,7 +8,7 @@ export interface SmsProvider {
 }
 
 class TwilioStub implements SmsProvider {
-  async send(message: SmsMessage): Promise<{ success: boolean; sid?: string }> {
+  async send(): Promise<{ success: boolean; sid?: string }> {
     if (process.env.NODE_ENV === "development") {
       return { success: true, sid: `stub-${Date.now()}` };
     }

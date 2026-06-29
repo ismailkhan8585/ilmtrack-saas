@@ -26,6 +26,7 @@ export function DataTable<TData, TValue>({
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = useState<SortingState>([]);
 
+  // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
     data,
     columns,
@@ -46,22 +47,22 @@ export function DataTable<TData, TValue>({
   }
 
   return (
-    <div className="overflow-x-auto rounded-2xl border bg-white dark:bg-slate-900">
+    <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white text-gray-900 dark:border-slate-800 dark:bg-slate-900 dark:text-white">
       <table className="w-full text-sm">
-        <thead className="sticky top-0 bg-gray-50 dark:bg-slate-800">
+        <thead className="sticky top-0 bg-gray-100 dark:bg-slate-800">
           {table.getHeaderGroups().map((hg) => (
             <tr key={hg.id}>
               {hg.headers.map((header) => (
                 <th
                   key={header.id}
-                  className="px-6 py-3 text-left font-medium text-gray-500"
+                  className="px-6 py-3 text-left font-semibold text-gray-700 dark:text-gray-200"
                 >
                   {header.isPlaceholder ? null : (
                     <button
                       type="button"
                       className={cn(
                         "flex items-center gap-1",
-                        header.column.getCanSort() && "cursor-pointer hover:text-gray-900"
+                        header.column.getCanSort() && "cursor-pointer hover:text-gray-950 dark:hover:text-white"
                       )}
                       onClick={header.column.getToggleSortingHandler()}
                     >
@@ -89,7 +90,7 @@ export function DataTable<TData, TValue>({
         <tbody>
           {table.getRowModel().rows.length === 0 ? (
             <tr>
-              <td colSpan={columns.length} className="px-6 py-12 text-center text-gray-500">
+              <td colSpan={columns.length} className="px-6 py-12 text-center text-gray-600 dark:text-gray-300">
                 No records found
               </td>
             </tr>

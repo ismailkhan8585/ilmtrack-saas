@@ -83,8 +83,8 @@ export function TeachersManager({ initial }: { initial: Teacher[] }) {
               </Avatar>
               <div className="flex-1">
                 <p className="font-semibold">{t.user.name}</p>
-                <p className="text-sm text-gray-500">{t.user.email}</p>
-                <p className="mt-1 text-xs text-gray-400">
+                <p className="text-sm text-gray-600">{t.user.email}</p>
+                <p className="mt-1 text-xs text-gray-600">
                   {t.qualification} · {t.subjects.join(", ") || "No subjects"}
                 </p>
               </div>

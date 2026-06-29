@@ -146,7 +146,7 @@ export function ResultEntry({
           <CardContent className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b bg-gray-50 text-left">
+                <tr className="border-b bg-gray-100 text-left text-gray-800">
                   <th className="px-4 py-2">Student</th>
                   <th className="px-4 py-2 w-28">Obtained</th>
                   <th className="px-4 py-2 w-28">Total</th>
@@ -161,12 +161,12 @@ export function ResultEntry({
                     <tr key={row.studentId} className="border-b hover:bg-blue-50/30">
                       <td className="px-4 py-2">
                         <p className="font-medium">{row.name}</p>
-                        <p className="text-xs text-gray-500">{row.studentIdLabel}</p>
+                        <p className="text-xs text-gray-600">{row.studentIdLabel}</p>
                       </td>
                       <td className="px-4 py-2">
                         <input
                           type="number"
-                          className="w-full rounded border px-2 py-1"
+                          className="w-full rounded border border-gray-300 bg-white px-2 py-1 text-gray-950 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500"
                           value={row.marksObtained}
                           onChange={(e) =>
                             updateMark(i, "marksObtained", Number(e.target.value))
@@ -176,7 +176,7 @@ export function ResultEntry({
                       <td className="px-4 py-2">
                         <input
                           type="number"
-                          className="w-full rounded border px-2 py-1"
+                          className="w-full rounded border border-gray-300 bg-white px-2 py-1 text-gray-950 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500"
                           value={row.totalMarks}
                           onChange={(e) =>
                             updateMark(i, "totalMarks", Number(e.target.value))

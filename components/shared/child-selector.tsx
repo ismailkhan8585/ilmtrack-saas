@@ -16,15 +16,15 @@ export type ChildOption = {
 };
 
 export function ChildSelector({
-  children,
+  options,
   value,
   onChange,
 }: {
-  children: ChildOption[];
+  options: ChildOption[];
   value: string;
   onChange: (id: string) => void;
 }) {
-  if (children.length <= 1) return null;
+  if (options.length <= 1) return null;
 
   return (
     <div className="mb-6">
@@ -34,7 +34,7 @@ export function ChildSelector({
           <SelectValue placeholder="Choose child" />
         </SelectTrigger>
         <SelectContent>
-          {children.map((c) => (
+          {options.map((c) => (
             <SelectItem key={c.id} value={c.id}>
               {c.name} ({c.class?.name ?? "—"})
             </SelectItem>

@@ -54,7 +54,7 @@ export function FeeReportView() {
         <CardContent>
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b text-left text-gray-500">
+              <tr className="border-b text-left font-semibold text-gray-700">
                 <th className="pb-2">Student</th>
                 <th className="pb-2">Amount</th>
                 <th className="pb-2">Date</th>

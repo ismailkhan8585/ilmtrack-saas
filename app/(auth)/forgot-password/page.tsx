@@ -55,7 +55,7 @@ export default function ForgotPasswordPage() {
           <Logo />
         </div>
         <h1 className="text-center font-display text-2xl font-bold">Reset Password</h1>
-        <p className="mt-2 text-center text-sm text-gray-500">
+        <p className="mt-2 text-center text-sm text-gray-600">
           Enter your email to receive a one-time password
         </p>
 

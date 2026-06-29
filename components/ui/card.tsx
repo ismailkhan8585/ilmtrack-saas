@@ -8,7 +8,7 @@ const Card = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "rounded-2xl border border-gray-100 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900",
+      "rounded-2xl border border-gray-200 bg-white p-6 text-gray-900 shadow-card dark:border-slate-800 dark:bg-slate-900 dark:text-white",
       hover && "transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card-hover",
       className
     )}
@@ -23,13 +23,13 @@ const CardHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement
 
 const CardTitle = ({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
   <h3
-    className={cn("font-display text-xl font-semibold leading-none tracking-tight", className)}
+    className={cn("font-display text-xl font-semibold leading-none tracking-tight text-gray-900 dark:text-white", className)}
     {...props}
   />
 );
 
 const CardDescription = ({ className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) => (
-  <p className={cn("text-sm text-gray-500", className)} {...props} />
+  <p className={cn("text-sm text-gray-600 dark:text-gray-300", className)} {...props} />
 );
 
 const CardContent = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (

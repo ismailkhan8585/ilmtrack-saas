@@ -49,7 +49,7 @@ export function StudentsTable({ students: initial }: { students: StudentRow[] })
             </Avatar>
             <div>
               <p className="font-medium">{row.original.name}</p>
-              <p className="text-xs text-gray-500">{row.original.fatherName}</p>
+              <p className="text-xs text-gray-600">{row.original.fatherName}</p>
             </div>
           </div>
         ),

@@ -59,7 +59,7 @@ export function NoticesBoard({ initial }: { initial: Notice[] }) {
           <div>
             <Label>Message</Label>
             <textarea
-              className="mt-1.5 flex min-h-[120px] w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+              className="mt-1.5 flex min-h-[120px] w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-950 placeholder:text-gray-600 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-1"
               value={body}
               onChange={(e) => setBody(e.target.value)}
             />
@@ -76,11 +76,11 @@ export function NoticesBoard({ initial }: { initial: Notice[] }) {
             <CardHeader>
               <div className="flex justify-between">
                 <CardTitle className="text-lg">{n.title}</CardTitle>
-                <span className="text-xs text-gray-400">{formatDate(n.createdAt)}</span>
+                <span className="text-xs text-gray-600">{formatDate(n.createdAt)}</span>
               </div>
             </CardHeader>
             <CardContent>
-              <p className="text-gray-600 whitespace-pre-wrap">{n.body}</p>
+              <p className="whitespace-pre-wrap text-gray-700">{n.body}</p>
             </CardContent>
           </Card>
         ))}

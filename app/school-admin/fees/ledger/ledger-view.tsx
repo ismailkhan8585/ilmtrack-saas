@@ -42,7 +42,7 @@ export function LedgerView() {
     <Card>
       <CardContent className="p-0">
         <table className="w-full text-sm">
-          <thead className="bg-gray-50">
+          <thead className="bg-gray-100 text-gray-800">
             <tr>
               <th className="px-6 py-3 text-left">Student</th>
               <th className="px-6 py-3 text-left">Type</th>
@@ -57,7 +57,7 @@ export function LedgerView() {
               <tr key={e.id} className={i % 2 === 0 ? "bg-gray-50/30" : ""}>
                 <td className="px-6 py-3">
                   <p className="font-medium">{e.student.name}</p>
-                  <p className="text-xs text-gray-500">{e.student.studentId}</p>
+                  <p className="text-xs text-gray-600">{e.student.studentId}</p>
                 </td>
                 <td className="px-6 py-3">{e.type}</td>
                 <td className="px-6 py-3">{e.month}/{e.year}</td>
@@ -65,7 +65,7 @@ export function LedgerView() {
                 <td className="px-6 py-3">
                   <Badge variant={e.status === "PAID" ? "paid" : "unpaid"}>{e.status}</Badge>
                 </td>
-                <td className="px-6 py-3 text-gray-500">
+                <td className="px-6 py-3 text-gray-600">
                   {e.paidAt ? formatDate(e.paidAt) : "—"}
                 </td>
               </tr>

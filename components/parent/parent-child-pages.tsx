@@ -21,7 +21,7 @@ export function ParentChildWrapper({
 
   if (children.length === 0) {
     return (
-      <p className="py-12 text-center text-gray-500">
+      <p className="py-12 text-center text-gray-600">
         No children linked to your account. Contact school admin.
       </p>
     );
@@ -29,7 +29,7 @@ export function ParentChildWrapper({
 
   return (
     <>
-      <ChildSelector children={children} value={selectedId} onChange={setSelectedId} />
+      <ChildSelector options={children} value={selectedId} onChange={setSelectedId} />
       {childSelector}
       {content(selectedId)}
     </>

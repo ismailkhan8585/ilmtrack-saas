@@ -1,9 +1,13 @@
 "use client";
 
 import { motion } from "framer-motion";
+import type { ComponentType } from "react";
 import { ArrowDown, ArrowUp, type LucideIcon } from "lucide-react";
 import * as Icons from "lucide-react";
 import { cn } from "@/lib/utils";
+
+type IconComponent = ComponentType<{ className?: string }>;
+type IconRegistry = Record<string, IconComponent>;
 
 export function StatsCard({
   title,
@@ -24,8 +28,9 @@ export function StatsCard({
   iconBg?: string;
   index?: number;
 }) {
-  const IconComp: any =
-    typeof Icon === "string" ? (Icons as any)[Icon] ?? Icons.Users : Icon;
+  const iconRegistry = Icons as unknown as IconRegistry;
+  const IconComp: IconComponent =
+    typeof Icon === "string" ? iconRegistry[Icon] ?? Icons.Users : Icon;
 
   return (
     <motion.div
@@ -39,7 +44,7 @@ export function StatsCard({
     >
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm font-medium text-gray-500">{title}</p>
+          <p className="text-sm font-medium text-gray-700 dark:text-gray-300">{title}</p>
           <p className="mt-2 font-display text-4xl font-bold text-gray-900 dark:text-white">
             {value}
           </p>
@@ -47,7 +52,7 @@ export function StatsCard({
             <div
               className={cn(
                 "mt-2 flex items-center gap-1 text-sm font-medium",
-                trendUp ? "text-green-600" : "text-red-500"
+                trendUp ? "text-green-700" : "text-red-600"
               )}
             >
               {trendUp ? (

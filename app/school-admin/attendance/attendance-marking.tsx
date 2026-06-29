@@ -79,7 +79,7 @@ export function AttendanceMarking({ students }: { students: Student[] }) {
                   <AvatarFallback name={student.name} />
                 </Avatar>
                 <p className="mt-3 font-medium">{student.name}</p>
-                <p className="text-xs text-gray-500">{student.studentId}</p>
+                <p className="text-xs text-gray-600">{student.studentId}</p>
                 <span className="mt-2 text-xs font-semibold uppercase">{status}</span>
               </div>
             </Card>

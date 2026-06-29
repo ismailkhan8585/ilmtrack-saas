@@ -129,7 +129,7 @@ export function ExamsManager({
         <CardContent>
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b text-left text-gray-500">
+              <tr className="border-b text-left font-semibold text-gray-700">
                 <th className="pb-2">Name</th>
                 <th className="pb-2">Class</th>
                 <th className="pb-2">Dates</th>
@@ -140,7 +140,7 @@ export function ExamsManager({
                 <tr key={exam.id} className="border-b">
                   <td className="py-3 font-medium">{exam.name}</td>
                   <td>{exam.class.name}</td>
-                  <td className="text-gray-500">
+                  <td className="text-gray-600">
                     {formatDate(exam.startDate)} — {formatDate(exam.endDate)}
                   </td>
                 </tr>

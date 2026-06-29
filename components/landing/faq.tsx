@@ -2,7 +2,6 @@
 
 import * as Accordion from "@radix-ui/react-accordion";
 import { ChevronDown } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 const faqs = [
   {
@@ -24,22 +23,8 @@ const faqs = [
 ];
 
 export function FAQ() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqs.map((f) => ({
-      "@type": "Question",
-      name: f.q,
-      acceptedAnswer: { "@type": "Answer", text: f.a },
-    })),
-  };
-
   return (
     <section id="faq" className="bg-surface-secondary py-24">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
       <div className="mx-auto max-w-3xl px-6">
         <h2 className="text-center font-display text-3xl font-bold">Frequently Asked Questions</h2>
         <Accordion.Root type="single" collapsible className="mt-12 space-y-3">

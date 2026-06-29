@@ -27,7 +27,7 @@ export function TimetableGrid({
   const periods = [...new Set(slots.map((s) => s.period))].sort((a, b) => a - b);
   if (periods.length === 0) {
     return (
-      <p className="py-12 text-center text-gray-500">No timetable slots configured yet.</p>
+      <p className="py-12 text-center text-gray-600">No timetable slots configured yet.</p>
     );
   }
 
@@ -47,7 +47,7 @@ export function TimetableGrid({
         <tbody>
           {periods.map((period) => (
             <tr key={period}>
-              <td className="border bg-gray-50/50 p-2 font-medium">P{period}</td>
+              <td className="border bg-gray-100 p-2 font-medium text-gray-800">P{period}</td>
               {days.map((day) => {
                 const slot = slots.find((s) => s.day === day && s.period === period);
                 return (
@@ -60,9 +60,9 @@ export function TimetableGrid({
                         )}
                       >
                         <p className="font-semibold text-brand-700">{slot.subject.name}</p>
-                        <p className="text-gray-500">{slot.startTime}–{slot.endTime}</p>
+                        <p className="text-gray-700">{slot.startTime}–{slot.endTime}</p>
                         {slot.teacher?.user.name && (
-                          <p className="mt-1 text-gray-400">{slot.teacher.user.name}</p>
+                          <p className="mt-1 text-gray-700">{slot.teacher.user.name}</p>
                         )}
                         {onDelete && (
                           <button
@@ -75,7 +75,7 @@ export function TimetableGrid({
                         )}
                       </div>
                     ) : (
-                      <span className="block p-2 text-center text-gray-300">—</span>
+                      <span className="block p-2 text-center text-gray-500">—</span>
                     )}
                   </td>
                 );

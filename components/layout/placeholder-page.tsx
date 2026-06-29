@@ -13,7 +13,7 @@ export function PlaceholderPage({
     <PageWrapper>
       <PageHeader title={title} description={description} />
       <Card>
-        <CardContent className="py-12 text-center text-gray-500">
+        <CardContent className="py-12 text-center text-gray-600">
           This module is scaffolded and ready for your data integration.
         </CardContent>
       </Card>

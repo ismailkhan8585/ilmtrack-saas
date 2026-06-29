@@ -6,6 +6,10 @@
   --foreground: #0f172a;
   --brand-primary: #1e3a5f;
   --brand-accent: #f4a829;
+  --font-inter: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-plus-jakarta: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  --font-noto-nastaliq: "Noto Nastaliq Urdu", Georgia, serif;
+  --font-jetbrains: "JetBrains Mono", Consolas, "Courier New", monospace;
 }
 
 @theme inline {
@@ -43,6 +47,33 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+/* Keeps existing muted Tailwind utility usage readable across cards, tables, and dark panels. */
+html:not(.dark) .text-gray-400,
+html:not(.dark) .text-gray-500 {
+  color: #4b5563;
+}
+
+html:not(.dark) .placeholder\:text-gray-400::placeholder,
+html:not(.dark) .placeholder\:text-gray-500::placeholder {
+  color: #6b7280;
+}
+
+html:not(.dark) .text-gold-600,
+html:not(.dark) .text-amber-500 {
+  color: #92400e;
+}
+
+html:not(.dark) .text-red-500 {
+  color: #dc2626;
+}
+
+.dark .text-gray-400,
+.dark .text-gray-500,
+.dark .text-gray-600,
+.dark .text-gray-700 {
+  color: #d1d5db;
 }
 
 .font-display {

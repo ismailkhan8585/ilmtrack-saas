@@ -38,7 +38,7 @@ export function StudentResults({ studentId }: { studentId: string }) {
         <CardContent className="pt-6">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b text-left text-gray-500">
+              <tr className="border-b text-left font-semibold text-gray-700">
                 <th className="pb-2">Exam</th>
                 <th className="pb-2">Subject</th>
                 <th className="pb-2">Marks</th>

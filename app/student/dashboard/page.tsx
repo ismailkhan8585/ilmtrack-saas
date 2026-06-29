@@ -1,4 +1,3 @@
-import { redirect } from "next/navigation";
 import { PageWrapper } from "@/components/layout/page-wrapper";
 import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,7 +16,7 @@ export default async function StudentDashboardPage() {
     return (
       <PageWrapper>
         <PageHeader title="Student Dashboard" />
-        <p className="text-gray-500">No student profile linked. Contact your school admin.</p>
+        <p className="text-gray-600">No student profile linked. Contact your school admin.</p>
       </PageWrapper>
     );
   }
@@ -38,7 +37,7 @@ export default async function StudentDashboardPage() {
           <CardHeader><CardTitle className="text-sm">Class</CardTitle></CardHeader>
           <CardContent>
             <p className="text-xl font-bold">{student.class?.name ?? "—"}</p>
-            <p className="text-sm text-gray-500">{student.section?.name}</p>
+            <p className="text-sm text-gray-600">{student.section?.name}</p>
           </CardContent>
         </Card>
         <Card>
@@ -51,7 +50,7 @@ export default async function StudentDashboardPage() {
           <CardHeader><CardTitle className="text-sm">Status</CardTitle></CardHeader>
           <CardContent>
             <Badge variant="present">{student.status}</Badge>
-            <p className="mt-2 text-sm text-gray-500">{recentResults} exam records</p>
+            <p className="mt-2 text-sm text-gray-600">{recentResults} exam records</p>
           </CardContent>
         </Card>
       </div>

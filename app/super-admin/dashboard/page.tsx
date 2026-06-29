@@ -21,7 +21,7 @@ export default async function SuperAdminDashboardPage() {
       prisma.user.count(),
     ]);
   } catch (e) {
-    logger.error("Super admin dashboard query failed", {
+    logger.warn("Super admin dashboard query failed", {
       error: e instanceof Error ? e.message : String(e),
     });
     error =

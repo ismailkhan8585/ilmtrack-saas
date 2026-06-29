@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Download, Pencil } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { PageWrapper } from "@/components/layout/page-wrapper";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -55,7 +55,7 @@ export default async function StudentProfilePage({
           </Avatar>
           <div className="pb-2">
             <h1 className="font-display text-2xl font-bold">{student.name}</h1>
-            <p className="text-gray-500">
+            <p className="text-gray-600">
               {student.studentId} · {student.class?.name}
               {student.section ? ` (${student.section.name})` : ""}
             </p>

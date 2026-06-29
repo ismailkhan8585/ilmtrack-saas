@@ -18,8 +18,8 @@ export function DataFetchError({
         <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
         <div>
           <p className="font-semibold">{title}</p>
-          <p className="mt-1 text-sm opacity-90">{message}</p>
-          <p className="mt-2 text-xs opacity-75">
+          <p className="mt-1 text-sm text-amber-950 dark:text-amber-100">{message}</p>
+          <p className="mt-2 text-xs text-amber-900 dark:text-amber-200">
             Check DATABASE_URL in .env, run{" "}
             <code className="rounded bg-amber-100 px-1 dark:bg-amber-900">
               npx prisma db push
@@ -28,7 +28,7 @@ export function DataFetchError({
             <code className="rounded bg-amber-100 px-1 dark:bg-amber-900">
               npm run db:seed
             </code>
-            , then refresh.
+            , then refresh the page.
           </p>
         </div>
       </div>

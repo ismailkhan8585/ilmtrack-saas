@@ -19,12 +19,12 @@ export function ParentFees({ childList }: { childList: ChildOption[] }) {
 
   return (
     <div>
-      <ChildSelector children={childList} value={childId} onChange={setChildId} />
+      <ChildSelector options={childList} value={childId} onChange={setChildId} />
       <Card>
         <CardContent className="pt-6">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b text-left text-gray-500">
+              <tr className="border-b text-left font-semibold text-gray-700">
                 <th className="pb-2">Type</th>
                 <th className="pb-2">Period</th>
                 <th className="pb-2">Amount</th>

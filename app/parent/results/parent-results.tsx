@@ -26,7 +26,7 @@ export function ParentResults({ childList }: { childList: ChildOption[] }) {
 
   return (
     <div>
-      <ChildSelector children={childList} value={childId} onChange={setChildId} />
+      <ChildSelector options={childList} value={childId} onChange={setChildId} />
       {exams.length > 0 && (
         <div className="mb-4 flex flex-wrap gap-2">
           {exams.map((exam) => (
@@ -47,7 +47,7 @@ export function ParentResults({ childList }: { childList: ChildOption[] }) {
         <CardContent className="pt-6">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b text-left text-gray-500">
+              <tr className="border-b text-left font-semibold text-gray-700">
                 <th className="pb-2">Exam</th>
                 <th className="pb-2">Subject</th>
                 <th className="pb-2">Marks</th>

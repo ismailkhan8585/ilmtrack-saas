@@ -89,8 +89,8 @@ export function SchoolsManager({ initial }: { initial: School[] }) {
             <CardContent className="flex items-center justify-between py-4">
               <div>
                 <p className="font-semibold">{school.name}</p>
-                <p className="text-sm text-gray-500">{school.address ?? "—"}</p>
-                <p className="mt-1 text-xs text-gray-400">
+                <p className="text-sm text-gray-600">{school.address ?? "—"}</p>
+                <p className="mt-1 text-xs text-gray-600">
                   {school._count.students} students · {school._count.teachers} teachers
                 </p>
               </div>

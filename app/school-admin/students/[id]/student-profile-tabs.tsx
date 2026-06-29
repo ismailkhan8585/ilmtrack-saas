@@ -50,7 +50,7 @@ export function StudentProfileTabs({
               "px-4 py-2 text-sm font-medium transition-colors",
               active === tab
                 ? "border-b-2 border-brand-500 text-brand-500"
-                : "text-gray-500 hover:text-gray-700"
+                : "text-gray-600 hover:text-gray-800"
             )}
           >
             {tab}
@@ -63,18 +63,18 @@ export function StudentProfileTabs({
           {active === "Overview" && (
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="rounded-xl bg-green-50 p-4">
-                <p className="text-sm text-gray-500">Attendance Rate</p>
+                <p className="text-sm text-gray-700">Attendance Rate</p>
                 <p className="text-2xl font-bold text-green-700">{attendanceRate}%</p>
               </div>
               <div className="rounded-xl bg-brand-50 p-4">
-                <p className="text-sm text-gray-500">Unpaid Fees</p>
+                <p className="text-sm text-gray-700">Unpaid Fees</p>
                 <p className="text-2xl font-bold text-brand-700">
                   {fees.filter((f) => f.status === "UNPAID").length}
                 </p>
               </div>
               <div className="rounded-xl bg-gold-500/10 p-4">
-                <p className="text-sm text-gray-500">Exam Results</p>
-                <p className="text-2xl font-bold text-gold-600">{results.length}</p>
+                <p className="text-sm text-gray-700">Exam Results</p>
+                <p className="text-2xl font-bold text-amber-800">{results.length}</p>
               </div>
             </div>
           )}
@@ -82,7 +82,7 @@ export function StudentProfileTabs({
           {active === "Fees" && (
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b text-left text-gray-500">
+                <tr className="border-b text-left font-semibold text-gray-700">
                   <th className="pb-2">Type</th>
                   <th className="pb-2">Period</th>
                   <th className="pb-2">Amount</th>
@@ -141,7 +141,7 @@ export function StudentProfileTabs({
               )}
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b text-left text-gray-500">
+                  <tr className="border-b text-left font-semibold text-gray-700">
                     <th className="pb-2">Exam</th>
                     <th className="pb-2">Subject</th>
                     <th className="pb-2">Marks</th>

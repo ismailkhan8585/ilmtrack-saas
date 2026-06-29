@@ -102,7 +102,7 @@ export function FeeStructureManager({
         <Card>
           <CardHeader><CardTitle>Generate Monthly Fees</CardTitle></CardHeader>
           <CardContent className="space-y-4">
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-gray-600">
               Creates unpaid fee records for all active students based on fee structure.
             </p>
             <div className="grid grid-cols-2 gap-3">
@@ -126,7 +126,7 @@ export function FeeStructureManager({
         <CardContent>
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b text-left text-gray-500">
+              <tr className="border-b text-left font-semibold text-gray-700">
                 <th className="pb-2">Class</th>
                 <th className="pb-2">Type</th>
                 <th className="pb-2">Amount</th>

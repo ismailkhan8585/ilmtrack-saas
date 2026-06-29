@@ -8,8 +8,9 @@ import { FadeIn } from "@/components/animations/fade-in";
 
 export function Hero() {
   return (
-    <section className="relative min-h-screen overflow-hidden bg-gradient-to-br from-brand-500 via-brand-600 to-[#0F172A]">
+    <section className="relative min-h-screen overflow-hidden bg-gradient-to-br from-brand-600 via-brand-700 to-[#0F172A]">
       <div className="hero-grid absolute inset-0" />
+      <div className="absolute inset-0 bg-brand-900/20" aria-hidden />
       <div className="relative mx-auto flex min-h-screen max-w-7xl flex-col items-center justify-center gap-12 px-6 py-24 lg:flex-row lg:gap-16">
         <div className="max-w-2xl text-center lg:text-left">
           <FadeIn>
@@ -23,7 +24,7 @@ export function Hero() {
             </h1>
           </FadeIn>
           <FadeIn delay={0.2}>
-            <p className="mt-6 text-lg text-gray-300 sm:text-xl">
+            <p className="mt-6 text-lg text-gray-100 sm:text-xl">
               Smart School Management for Every Institution — fees, attendance,
               results, and reports in one beautiful platform.
             </p>
@@ -52,7 +53,7 @@ export function Hero() {
                 { icon: Users, label: "50,000+ Students" },
                 { icon: Shield, label: "99.9% Uptime" },
               ].map(({ icon: Icon, label }) => (
-                <div key={label} className="flex items-center gap-2 text-gray-300">
+                <div key={label} className="flex items-center gap-2 text-gray-100">
                   <Icon className="h-5 w-5 text-gold-500" />
                   <span className="text-sm font-medium">{label}</span>
                 </div>
@@ -66,7 +67,7 @@ export function Hero() {
           transition={{ delay: 0.5, duration: 0.6 }}
           className="relative w-full max-w-lg"
         >
-          <div className="animate-float rounded-2xl border border-white/10 bg-white/5 p-2 shadow-2xl backdrop-blur-sm">
+          <div className="animate-float rounded-2xl border border-white/20 bg-white/10 p-2 shadow-2xl backdrop-blur-sm">
             <div className="aspect-[4/3] rounded-xl bg-gradient-to-br from-surface-secondary to-white p-6">
               <div className="mb-4 flex gap-2">
                 <div className="h-3 w-3 rounded-full bg-red-400" />

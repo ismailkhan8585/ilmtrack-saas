@@ -70,9 +70,9 @@ export function SettingsForm({ school }: { school: School }) {
       <Card>
         <CardHeader><CardTitle>Subscription</CardTitle></CardHeader>
         <CardContent>
-          <p className="text-sm text-gray-500">Current plan</p>
+          <p className="text-sm text-gray-600">Current plan</p>
           <p className="mt-1 font-display text-2xl font-bold capitalize text-brand-500">{school.plan}</p>
-          <p className="mt-4 text-sm text-gray-400">
+          <p className="mt-4 text-sm text-gray-600">
             Contact IlmTrack support to upgrade your plan.
           </p>
         </CardContent>

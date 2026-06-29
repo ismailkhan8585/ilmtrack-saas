@@ -18,18 +18,18 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           aria-invalid={ariaInvalid ?? (error ? true : undefined)}
           aria-describedby={errorId ?? ariaDescribedBy}
           className={cn(
-            "flex h-10 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 transition-colors",
-            "placeholder:text-gray-400",
+            "flex h-10 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-950 transition-colors",
+            "placeholder:text-gray-500",
             "focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-1",
-            "disabled:cursor-not-allowed disabled:opacity-50",
-            "dark:border-gray-600 dark:bg-slate-900 dark:text-white",
+            "disabled:cursor-not-allowed disabled:opacity-60",
+            "dark:border-gray-600 dark:bg-slate-900 dark:text-white dark:placeholder:text-gray-400",
             error && "border-red-500 focus:border-red-500 focus:ring-red-500",
             className
           )}
           {...props}
         />
         {error && (
-          <p id={errorId} className="mt-1 text-xs text-red-500" role="alert">
+          <p id={errorId} className="mt-1 text-xs font-medium text-red-600 dark:text-red-400" role="alert">
             {error}
           </p>
         )}

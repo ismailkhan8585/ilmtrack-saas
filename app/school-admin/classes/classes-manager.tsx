@@ -63,7 +63,7 @@ export function ClassesManager({ initial }: { initial: ClassData[] }) {
               <CardTitle>{cls.name}</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-gray-600">
                 {cls._count.students} students · {cls.sections.length} sections
               </p>
               {cls.sections.length > 0 && (

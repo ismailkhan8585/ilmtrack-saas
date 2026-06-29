@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion } from "framer-motion";
 import {
   LayoutDashboard,
   Users,
@@ -150,7 +149,7 @@ export function Sidebar({
   const content = (
     <aside
       className={cn(
-        "flex h-full flex-col bg-brand-500 text-white transition-all duration-300",
+        "flex h-full flex-col bg-brand-600 text-white transition-all duration-300",
         collapsed ? "w-[72px]" : "w-[260px]"
       )}
     >
@@ -161,7 +160,7 @@ export function Sidebar({
         {nav.map((group) => (
           <div key={group.section} className="mb-6">
             {!collapsed && (
-              <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-widest text-gold-500">
+              <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-widest text-gold-400">
                 {group.section}
               </p>
             )}
@@ -177,8 +176,8 @@ export function Sidebar({
                       className={cn(
                         "group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-150",
                         active
-                          ? "border-l-2 border-gold-500 bg-white/10 text-white"
-                          : "border-l-2 border-transparent text-white/80 hover:bg-white/5 hover:text-white"
+                          ? "border-l-2 border-gold-400 bg-white/15 text-white"
+                          : "border-l-2 border-transparent text-white/90 hover:bg-white/10 hover:text-white"
                       )}
                     >
                       <Icon className="h-5 w-5 shrink-0" />
@@ -195,18 +194,18 @@ export function Sidebar({
         <button
           type="button"
           onClick={onToggle}
-          className="mb-3 flex w-full items-center justify-center rounded-lg p-2 hover:bg-white/10"
+          className="mb-3 flex w-full items-center justify-center rounded-lg p-2 text-white hover:bg-white/15"
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
           <ChevronLeft className={cn("h-5 w-5 transition-transform", collapsed && "rotate-180")} />
         </button>
         {!collapsed && (
-          <div className="rounded-lg bg-white/5 p-3">
+          <div className="rounded-lg bg-white/10 p-3">
             <div className="flex items-center gap-2">
-              <School className="h-4 w-4 text-gold-500" />
+              <School className="h-4 w-4 text-gold-400" />
               <p className="truncate text-sm font-medium">{schoolName}</p>
             </div>
-            <span className="mt-1 inline-block rounded-full bg-gold-500/20 px-2 py-0.5 text-xs text-gold-600">
+            <span className="mt-1 inline-block rounded-full bg-gold-400 px-2 py-0.5 text-xs font-semibold text-brand-900">
               {plan}
             </span>
           </div>

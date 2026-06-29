@@ -9,7 +9,7 @@ export function EmptyStudents() {
         <Users className="h-12 w-12 text-brand-500" />
       </div>
       <h3 className="mt-6 font-display text-xl font-semibold">No students yet</h3>
-      <p className="mt-2 max-w-sm text-gray-500">
+      <p className="mt-2 max-w-sm text-gray-600">
         Add your first student to start managing attendance, fees, and results.
       </p>
       <Button className="mt-6" asChild>

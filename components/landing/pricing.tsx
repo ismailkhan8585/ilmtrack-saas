@@ -58,7 +58,7 @@ export function Pricing() {
             Simple, Transparent Pricing
           </h2>
           <div className="mx-auto mt-3 h-1 w-20 rounded-full bg-amber-400" />
-          <p className="mt-4 text-gray-500 dark:text-gray-400">
+          <p className="mt-4 text-gray-600 dark:text-gray-300">
             No hidden charges. Cancel anytime. 30-day free trial on all plans.
           </p>
 
@@ -71,7 +71,7 @@ export function Pricing() {
                 "rounded-full px-5 py-2 text-sm font-medium transition-all duration-200",
                 !yearly
                   ? "bg-white dark:bg-gray-900 text-gray-900 dark:text-white shadow-sm"
-                  : "text-gray-500 dark:text-gray-400 hover:text-gray-700"
+                  : "text-gray-600 dark:text-gray-300 hover:text-gray-800"
               )}
             >
               Monthly
@@ -83,11 +83,11 @@ export function Pricing() {
                 "rounded-full px-5 py-2 text-sm font-medium transition-all duration-200",
                 yearly
                   ? "bg-white dark:bg-gray-900 text-gray-900 dark:text-white shadow-sm"
-                  : "text-gray-500 dark:text-gray-400 hover:text-gray-700"
+                  : "text-gray-600 dark:text-gray-300 hover:text-gray-800"
               )}
             >
               Yearly{" "}
-              <span className="text-amber-500 font-semibold">(20% off)</span>
+              <span className="font-semibold text-amber-800 dark:text-amber-300">(20% off)</span>
             </button>
           </div>
         </div>
@@ -130,7 +130,7 @@ export function Pricing() {
                       <span className="text-4xl font-bold text-gray-900 dark:text-white">
                         Rs.{price.toLocaleString()}
                       </span>
-                      <span className="text-sm text-gray-500 dark:text-gray-400">
+                      <span className="text-sm text-gray-600 dark:text-gray-300">
                         /{yearly ? "year" : "month"}
                       </span>
                     </div>
@@ -174,7 +174,7 @@ export function Pricing() {
                     </Button>
 
                     {/* Fine print */}
-                    <p className="mt-3 text-center text-xs text-gray-400">
+                    <p className="mt-3 text-center text-xs text-gray-600 dark:text-gray-300">
                       No credit card required
                     </p>
                   </CardContent>
@@ -185,7 +185,7 @@ export function Pricing() {
         </div>
 
         {/* Bottom note */}
-        <p className="mt-10 text-center text-sm text-gray-500 dark:text-gray-400">
+        <p className="mt-10 text-center text-sm text-gray-600 dark:text-gray-300">
           All plans include a{" "}
           <span className="font-semibold text-gray-700 dark:text-gray-300">
             30-day free trial

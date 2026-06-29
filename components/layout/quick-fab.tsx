@@ -24,7 +24,7 @@ export function QuickFab() {
               key={action.href}
               href={action.href}
               className={cn(
-                "flex items-center gap-2 rounded-full bg-white px-4 py-2 shadow-lg transition-all hover:shadow-xl",
+                "flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2 text-gray-900 shadow-lg transition-all hover:bg-gray-50 hover:shadow-xl",
                 "animate-in fade-in slide-in-from-bottom-2"
               )}
               style={{ animationDelay: `${i * 50}ms` }}

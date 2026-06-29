@@ -65,7 +65,7 @@ export default async function SchoolAdminDashboardPage() {
           trendUp={stats.attendanceRate >= 80}
           icon="CalendarCheck"
           accentColor="border-gold-500"
-          iconBg="bg-gold-500/20 text-gold-600"
+          iconBg="bg-amber-100 text-amber-800"
           index={3}
         />
       </div>
@@ -80,7 +80,7 @@ export default async function SchoolAdminDashboardPage() {
                 <CardTitle  className="text-gray-900 dark:text-white">Recent Fee Transactions</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-gray-600">
                   View full ledger in Fee Reports →
                 </p>
               </CardContent>
@@ -90,7 +90,7 @@ export default async function SchoolAdminDashboardPage() {
                 <CardTitle  className="text-gray-900 dark:text-white">Today&apos;s Notices</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-sm text-gray-500">No new notices today.</p>
+                <p className="text-sm text-gray-600">No new notices today.</p>
               </CardContent>
             </Card>
           </div>

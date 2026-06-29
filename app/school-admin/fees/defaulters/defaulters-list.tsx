@@ -43,7 +43,7 @@ export function DefaultersList() {
   if (defaulters.length === 0) {
     return (
       <Card>
-        <CardContent className="py-12 text-center text-gray-500">
+        <CardContent className="py-12 text-center text-gray-600">
           No fee defaulters — great job!
         </CardContent>
       </Card>
@@ -57,11 +57,11 @@ export function DefaultersList() {
           <CardContent className="flex flex-col gap-4 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="font-semibold">{d.student.name}</p>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-gray-600">
                 {d.student.studentId} · {d.student.class?.name ?? "No class"}
                 {d.student.phone && ` · ${d.student.phone}`}
               </p>
-              <p className="mt-1 text-xs text-gray-400">
+              <p className="mt-1 text-xs text-gray-600">
                 {d.fees.length} unpaid fee(s)
               </p>
             </div>

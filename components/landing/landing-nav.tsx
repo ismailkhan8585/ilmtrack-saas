@@ -10,7 +10,7 @@ export function LandingNav() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="fixed top-0 z-50 w-full border-b border-white/10 bg-brand-500/80 backdrop-blur-md">
+    <header className="fixed top-0 z-50 w-full border-b border-white/15 bg-brand-700/95 shadow-sm backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
         <Logo light />
         <nav className="hidden items-center gap-8 md:flex">
@@ -18,14 +18,14 @@ export function LandingNav() {
             <Link
               key={item}
               href={`#${item.toLowerCase()}`}
-              className="text-sm text-white transition-colors hover:text-white"
+              className="text-sm font-medium text-white transition-colors hover:text-gold-400"
             >
               {item}
             </Link>
           ))}
         </nav>
         <div className="hidden items-center gap-3 md:flex">
-          <Button variant="ghost" className="text-white hover:bg-white/10" asChild>
+          <Button variant="ghost" className="text-white hover:bg-white/15 hover:text-white" asChild>
             <Link href="/login">Sign In</Link>
           </Button>
           <Button variant="gold" asChild>
@@ -42,7 +42,7 @@ export function LandingNav() {
         </button>
       </div>
       {open && (
-        <div className="border-t border-white/10 bg-brand-600 p-4 md:hidden">
+        <div className="border-t border-white/10 bg-brand-700 p-4 md:hidden">
           <nav className="flex flex-col gap-4">
             <Link href="#features" className="text-white" onClick={() => setOpen(false)}>
               Features

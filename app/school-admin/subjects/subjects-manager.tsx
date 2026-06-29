@@ -87,7 +87,7 @@ export function SubjectsManager({
               <div key={s.id} className="flex items-center justify-between py-3">
                 <div>
                   <p className="font-medium">{s.name}</p>
-                  <p className="text-xs text-gray-500">{s.class?.name ?? "General"}</p>
+                  <p className="text-xs text-gray-600">{s.class?.name ?? "General"}</p>
                 </div>
                 <Button variant="ghost" size="icon" onClick={() => remove(s.id)}>
                   <Trash2 className="h-4 w-4 text-red-500" />

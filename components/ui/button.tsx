@@ -5,18 +5,19 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97]",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-60 active:scale-[0.97]",
   {
     variants: {
       variant: {
         primary:
           "bg-brand-500 text-white shadow-sm hover:bg-brand-600 hover:shadow-md",
         secondary:
-          "border-2 border-brand-500 bg-white text-brand-500 hover:bg-brand-50",
+          "border-2 border-brand-500 bg-white text-brand-700 hover:bg-brand-50 hover:text-brand-800",
         danger: "bg-red-500 text-white hover:bg-red-600",
-        ghost: "bg-transparent text-gray-700 hover:bg-gray-100",
+        ghost: "bg-transparent text-gray-800 hover:bg-gray-100 hover:text-gray-950",
         gold: "bg-gold-500 text-brand-900 shadow-sm hover:bg-gold-400",
-        outline: "border border-surface-border bg-white hover:bg-surface-secondary",
+        outline:
+          "border border-gray-300 bg-white text-gray-900 hover:bg-surface-secondary hover:text-brand-700",
       },
       size: {
         default: "h-10 px-4 py-2",

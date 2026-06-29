@@ -45,6 +45,7 @@ export function StudentForm({
     },
   });
 
+  // eslint-disable-next-line react-hooks/incompatible-library
   const classId = watch("classId");
   const selectedClass = classes.find((c) => c.id === classId);
 

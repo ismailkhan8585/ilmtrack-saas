@@ -21,7 +21,7 @@ export function NoticesList() {
   if (loading) return <Skeleton className="h-48 w-full" />;
 
   if (notices.length === 0) {
-    return <p className="py-12 text-center text-gray-500">No notices yet.</p>;
+    return <p className="py-12 text-center text-gray-600">No notices yet.</p>;
   }
 
   return (
@@ -30,10 +30,10 @@ export function NoticesList() {
         <Card key={n.id}>
           <CardHeader className="flex flex-row justify-between">
             <CardTitle className="text-lg">{n.title}</CardTitle>
-            <span className="text-xs text-gray-400">{formatDate(n.createdAt)}</span>
+            <span className="text-xs text-gray-600">{formatDate(n.createdAt)}</span>
           </CardHeader>
           <CardContent>
-            <p className="whitespace-pre-wrap text-gray-600">{n.body}</p>
+            <p className="whitespace-pre-wrap text-gray-700">{n.body}</p>
           </CardContent>
         </Card>
       ))}

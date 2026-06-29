@@ -25,7 +25,7 @@ export function ParentDashboard({ childList }: { childList: ChildOption[] }) {
 
   return (
     <div>
-      <ChildSelector children={childList} value={childId} onChange={setChildId} />
+      <ChildSelector options={childList} value={childId} onChange={setChildId} />
       <h2 className="mb-4 font-display text-xl font-semibold">
         {child?.name}&apos;s Overview
       </h2>

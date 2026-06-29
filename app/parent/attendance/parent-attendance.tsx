@@ -19,13 +19,13 @@ export function ParentAttendance({ childList }: { childList: ChildOption[] }) {
 
   return (
     <div>
-      <ChildSelector children={childList} value={childId} onChange={setChildId} />
+      <ChildSelector options={childList} value={childId} onChange={setChildId} />
       <Card>
         <CardContent className="py-6">
-          <p className="mb-4 text-sm text-gray-500">Recent attendance (last 30 days)</p>
+          <p className="mb-4 text-sm text-gray-600">Recent attendance (last 30 days)</p>
           <div className="flex flex-wrap gap-2">
             {records.length === 0 ? (
-              <p className="text-gray-400">Loading attendance from school records...</p>
+              <p className="text-gray-600">Loading attendance from school records...</p>
             ) : (
               records.map((r, i) => (
                 <span

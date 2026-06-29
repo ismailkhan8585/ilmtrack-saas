@@ -7,7 +7,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { formatCurrency } from "@/lib/utils";
 import {
   ReceiptPreviewDialog,
@@ -86,7 +85,7 @@ export function FeeCollectionForm() {
       return;
     }
     setPreview({
-      receiptNumber: `RCP-${Date.now()}`,
+      receiptNumber: `RCP-PREVIEW-${selected.studentId}`,
       studentId: selected.id,
       feeIds: selectedFees.map((f) => f.id),
       discount,
@@ -154,7 +153,7 @@ export function FeeCollectionForm() {
             <CardTitle>Find Student</CardTitle>
           </CardHeader>
           <CardContent className="relative">
-            <Search className="absolute left-3 top-[38px] h-4 w-4 text-gray-400" />
+            <Search className="absolute left-3 top-[38px] h-4 w-4 text-gray-600" />
             <Label htmlFor="search">Student ID or Name</Label>
             <Input
               id="search"
@@ -181,7 +180,7 @@ export function FeeCollectionForm() {
                       </Avatar>
                       <div>
                         <p className="font-medium">{s.name}</p>
-                        <p className="text-xs text-gray-500">{s.studentId}</p>
+                        <p className="text-xs text-gray-600">{s.studentId}</p>
                       </div>
                     </button>
                   </li>
@@ -203,11 +202,11 @@ export function FeeCollectionForm() {
           </CardHeader>
           <CardContent>
             {fees.length === 0 ? (
-              <p className="text-sm text-gray-500">Select a student to view unpaid fees</p>
+              <p className="text-sm text-gray-600">Select a student to view unpaid fees</p>
             ) : (
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b text-left text-gray-500">
+                  <tr className="border-b text-left font-semibold text-gray-700">
                     <th className="pb-2 w-8" />
                     <th className="pb-2">Type</th>
                     <th className="pb-2">Period</th>
@@ -263,7 +262,7 @@ export function FeeCollectionForm() {
             <div>
               <Label>Payment Method</Label>
               <select
-                className="mt-1.5 flex h-10 w-full rounded-lg border border-gray-300 px-3 text-sm"
+                className="mt-1.5 flex h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-950 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-1"
                 value={paymentMethod}
                 onChange={(e) => setPaymentMethod(e.target.value)}
               >
