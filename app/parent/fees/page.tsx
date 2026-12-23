@@ -1,21 +1,20 @@
-import { redirect } from "next/navigation";
-import { PageWrapper } from "@/components/layout/page-wrapper";
-import { PageHeader } from "@/components/layout/page-header";
-import { ParentFees } from "./parent-fees";
-import { auth } from "@/lib/auth";
-import { getParentChildren } from "@/lib/portal";
+import { ParentFrame } from "@/components/portal/parent-frame";
+import { FeesView } from "@/components/portal/fees-view";
+import { prisma } from "@/lib/prisma";
+import { loadFees } from "@/lib/student-portal";
 
-export const dynamic = "force-dynamic";
-
-export default async function ParentFeesPage() {
-  const session = await auth();
-  if (!session?.user.schoolId) redirect("/login");
-  const children = await getParentChildren(session.user.id, session.user.schoolId);
-
+export default async function ParentFeesPage({ searchParams }: { searchParams: Promise<{ child?: string }> }) {
+  const { child } = await searchParams;
   return (
-    <PageWrapper>
-      <PageHeader title="Fees" description="Fee status for your children" />
-      <ParentFees childList={children.map((c) => ({ id: c.id, name: c.name, studentId: c.studentId, class: c.class }))} />
-    </PageWrapper>
+    <ParentFrame
+      requested={child}
+      render={async (s) => {
+        const [data, branch] = await Promise.all([
+          loadFees(s.id),
+          prisma.branch.findUnique({ where: { id: s.branchId }, select: { phone: true } }),
+        ]);
+        return <FeesView data={data} contactPhone={branch?.phone} />;
+      }}
+    />
   );
 }

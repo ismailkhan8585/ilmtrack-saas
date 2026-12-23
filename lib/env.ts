@@ -18,7 +18,11 @@ const envSchema = z.object({
 export type Env = z.infer<typeof envSchema>;
 
 function validateEnv(): Env {
-  const parsed = envSchema.safeParse(process.env);
+  // Auth.js v5 reads AUTH_SECRET; accept it as the secret under either name.
+  const parsed = envSchema.safeParse({
+    ...process.env,
+    NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET ?? process.env.AUTH_SECRET,
+  });
   if (!parsed.success && process.env.NODE_ENV === "production") {
     throw new Error(`Invalid environment variables: ${parsed.error.message}`);
   }
@@ -26,7 +30,7 @@ function validateEnv(): Env {
     ? parsed.data
     : ({
         DATABASE_URL: process.env.DATABASE_URL ?? "postgresql://localhost:5432/ilmtrack",
-        NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET ?? "development-secret-min-32-chars-long!!",
+        NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET ?? process.env.AUTH_SECRET ?? "development-secret-min-32-chars-long!!",
         NEXTAUTH_URL: process.env.NEXTAUTH_URL ?? "http://localhost:3000",
         NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
         NEXT_PUBLIC_APP_NAME: process.env.NEXT_PUBLIC_APP_NAME ?? "IlmTrack",

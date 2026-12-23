@@ -14,6 +14,7 @@ export type ReportCardPdfData = {
     logo?: string | null;
     address?: string | null;
   };
+  branchName?: string;
   student: {
     name: string;
     studentId: string;
@@ -92,6 +93,9 @@ export function ReportCardPdf({ data }: { data: ReportCardPdfData }) {
             <Image src={data.school.logo} style={{ width: 56, height: 56, alignSelf: "center", marginBottom: 8 }} />
           ) : null}
           <Text style={styles.schoolName}>{data.school.name}</Text>
+          {data.branchName ? (
+            <Text style={{ marginTop: 2, color: "#475569" }}>{data.branchName}</Text>
+          ) : null}
           <Text style={styles.subtitle}>ACADEMIC REPORT CARD</Text>
           <Text style={{ marginTop: 4 }}>{data.exam.name}</Text>
         </View>
@@ -169,7 +173,7 @@ export function ReportCardPdf({ data }: { data: ReportCardPdfData }) {
         </View>
 
         <Text style={{ textAlign: "center", marginTop: 24, color: "#94a3b8", fontSize: 8 }}>
-          IlmTrack — ilmtrack.pk
+          Computer-generated report card. Powered by IlmTrack.
         </Text>
       </Page>
     </Document>

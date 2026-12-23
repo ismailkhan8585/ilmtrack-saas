@@ -1,51 +1,43 @@
 import { NextRequest, NextResponse } from "next/server";
-import { UserRole } from "@prisma/client";
+import React from "react";
 import { prisma } from "@/lib/prisma";
-import { requireAuth, getSchoolIdFromSession } from "@/lib/api-auth";
+import { badRequest, notFound, requireScope } from "@/lib/api-auth";
 import { renderPdfToBuffer } from "@/lib/pdf";
 import { ReportCardPdf } from "@/components/results/report-card-pdf";
 import { calculateGrade } from "@/lib/utils";
-import React from "react";
+import { studentAccessWhere } from "@/lib/scope";
 
 export const runtime = "nodejs";
 
 export async function GET(req: NextRequest) {
-  const { session, error } = await requireAuth([
-    UserRole.SCHOOL_ADMIN,
-    UserRole.TEACHER,
-    UserRole.PARENT,
-    UserRole.STUDENT,
-  ]);
-  if (error) return error;
-
-  const schoolId = getSchoolIdFromSession(session!);
-  if (!schoolId) {
-    return NextResponse.json({ error: "No school assigned" }, { status: 400 });
-  }
+  const ctx = await requireScope();
+  if ("error" in ctx) return ctx.error;
+  const { scope } = ctx;
 
   const studentId = req.nextUrl.searchParams.get("studentId");
   const examId = req.nextUrl.searchParams.get("examId");
+  if (!studentId || !examId) return badRequest("studentId and examId required");
 
-  if (!studentId || !examId) {
-    return NextResponse.json({ error: "studentId and examId required" }, { status: 400 });
-  }
+  const student = await prisma.student.findFirst({
+    where: studentAccessWhere(scope, studentId),
+    include: { class: true, section: true, branch: true, school: true },
+  });
+  if (!student) return notFound();
 
-  const [school, student, exam, results] = await Promise.all([
-    prisma.school.findUnique({ where: { id: schoolId } }),
-    prisma.student.findFirst({
-      where: { id: studentId, schoolId },
-      include: { class: true, section: true },
-    }),
-    prisma.exam.findFirst({ where: { id: examId, schoolId } }),
+  const [exam, results, allStudentTotals] = await Promise.all([
+    prisma.exam.findFirst({ where: { id: examId, branchId: student.branchId } }),
     prisma.result.findMany({
-      where: { studentId, examId, schoolId },
+      where: { studentId, examId },
       include: { subject: true },
+      orderBy: { subject: { name: "asc" } },
+    }),
+    prisma.result.groupBy({
+      by: ["studentId"],
+      where: { examId },
+      _sum: { marksObtained: true },
     }),
   ]);
-
-  if (!school || !student || !exam) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
-  }
+  if (!exam) return notFound("Exam not found");
 
   const subjects = results.map((r) => ({
     name: r.subject.name,
@@ -58,38 +50,37 @@ export async function GET(req: NextRequest) {
   const totalMarks = subjects.reduce((s, x) => s + x.totalMarks, 0);
   const percentage = totalMarks > 0 ? (totalObtained / totalMarks) * 100 : 0;
 
-  const allStudentTotals = await prisma.result.groupBy({
-    by: ["studentId"],
-    where: { examId, schoolId },
-    _sum: { marksObtained: true },
-  });
-
-  const sorted = allStudentTotals
+  const ranked = allStudentTotals
     .map((r) => ({ studentId: r.studentId, total: r._sum.marksObtained ?? 0 }))
     .sort((a, b) => b.total - a.total);
-  const position = sorted.findIndex((s) => s.studentId === studentId) + 1;
-
-  const pdfData = {
-    school: { name: school.name, logo: school.logo, address: school.address },
-    student: {
-      name: student.name,
-      studentId: student.studentId,
-      fatherName: student.fatherName,
-      photo: student.photo,
-      className: student.class?.name,
-      sectionName: student.section?.name,
-    },
-    exam: { name: exam.name },
-    subjects,
-    totalObtained,
-    totalMarks,
-    percentage,
-    grade: calculateGrade(percentage),
-    position: position > 0 ? position : undefined,
-  };
+  const position = ranked.findIndex((s) => s.studentId === studentId) + 1;
 
   const buffer = await renderPdfToBuffer(
-    React.createElement(ReportCardPdf, { data: pdfData }) as never
+    React.createElement(ReportCardPdf, {
+      data: {
+        school: {
+          name: student.school.name,
+          logo: student.school.logo,
+          address: student.branch.address ?? student.school.address,
+        },
+        branchName: student.branch.name,
+        student: {
+          name: student.name,
+          studentId: student.studentId,
+          fatherName: student.fatherName,
+          photo: student.photo,
+          className: student.class?.name,
+          sectionName: student.section?.name,
+        },
+        exam: { name: exam.name },
+        subjects,
+        totalObtained,
+        totalMarks,
+        percentage,
+        grade: calculateGrade(percentage),
+        position: position > 0 ? position : undefined,
+      },
+    }) as never
   );
 
   return new NextResponse(new Uint8Array(buffer), {

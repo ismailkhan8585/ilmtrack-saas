@@ -1,107 +1,57 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
-import { useForm, Controller } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { toast } from "sonner";
-import { Logo } from "@/components/shared/logo";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { forgotPasswordSchema, type ForgotPasswordInput } from "@/lib/validations";
+import { ArrowLeft, KeyRound, Phone } from "lucide-react";
+import { createMetadata } from "@/lib/seo";
+import { getPublicSchool } from "@/lib/school";
+import { AuthShell } from "../auth-shell";
 
-export default function ForgotPasswordPage() {
-  const [loading, setLoading] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
+// School & campus details can change; refresh the prerendered page every 10 minutes.
+export const revalidate = 600;
 
-  const {
-    control,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<ForgotPasswordInput>({
-    resolver: zodResolver(forgotPasswordSchema),
-    defaultValues: { email: "" },
-    mode: "onBlur",
-  });
+export async function generateMetadata() {
+  const school = await getPublicSchool();
+  return createMetadata({ title: "Password help", siteName: school.name, description: "Reset your portal password.", path: "/forgot-password", noIndex: true });
+}
 
-  async function onSubmit(data: ForgotPasswordInput) {
-    setFormError(null);
-    setLoading(true);
-    try {
-      const res = await fetch("/api/auth/forgot-password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: data.email.trim().toLowerCase() }),
-      });
-      if (!res.ok) {
-        setFormError("Request failed. Please try again.");
-        toast.error("Could not send OTP");
-        return;
-      }
-      toast.success("If an account exists, we've sent a 6-digit OTP to your email.");
-    } catch {
-      setFormError("Network error. Please try again.");
-      toast.error("Could not send OTP");
-    } finally {
-      setLoading(false);
-    }
-  }
+export default async function ForgotPasswordPage() {
+  const school = await getPublicSchool();
+  const contacts = school.branches.filter((b) => b.phone);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-surface-secondary p-6">
-      <div className="w-full max-w-md rounded-2xl border bg-white p-8 shadow-lg dark:bg-slate-900">
-        <div className="mb-6 flex justify-center">
-          <Logo />
-        </div>
-        <h1 className="text-center font-display text-2xl font-bold">Reset Password</h1>
-        <p className="mt-2 text-center text-sm text-gray-600">
-          Enter your email to receive a one-time password
+    <AuthShell school={school}>
+      <div className="animate-fade-up">
+        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold-50 text-gold-600 dark:bg-gold-500/10 dark:text-gold-300">
+          <KeyRound className="h-6 w-6" />
+        </span>
+        <h2 className="mt-5 font-display text-3xl font-bold text-slate-900 dark:text-white">Forgot your password?</h2>
+        <p className="mt-2 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+          For your family&apos;s privacy, passwords are reset by your campus office. Call or visit them with your child&apos;s admission number and they&apos;ll set a new one for you straight away.
         </p>
 
-        {formError && (
-          <p className="mt-4 text-center text-sm text-red-600" role="alert">
-            {formError}
-          </p>
+        {(contacts.length > 0 || school.phone) && (
+          <ul className="mt-6 divide-y divide-slate-100 rounded-2xl border border-slate-200 dark:divide-slate-800 dark:border-slate-700">
+            {school.phone && contacts.length === 0 && (
+              <li className="flex items-center justify-between px-4 py-3 text-sm">
+                <span className="font-medium">{school.name}</span>
+                <a href={`tel:${school.phone.replace(/\s/g, "")}`} className="flex items-center gap-1.5 font-semibold text-brand-600 dark:text-brand-200">
+                  <Phone className="h-4 w-4" /> {school.phone}
+                </a>
+              </li>
+            )}
+            {contacts.map((b) => (
+              <li key={b.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                <span className="font-medium">{b.name}</span>
+                <a href={`tel:${b.phone!.replace(/\s/g, "")}`} className="flex items-center gap-1.5 font-semibold text-brand-600 dark:text-brand-200">
+                  <Phone className="h-4 w-4" /> {b.phone}
+                </a>
+              </li>
+            ))}
+          </ul>
         )}
 
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          className="mt-8 space-y-4"
-          noValidate
-          aria-label="Forgot password form"
-        >
-          <div>
-            <Label htmlFor="email" required>
-              Email
-            </Label>
-            <Controller
-              name="email"
-              control={control}
-              render={({ field }) => (
-                <Input
-                  id="email"
-                  type="email"
-                  autoComplete="email"
-                  className="mt-1.5"
-                  error={errors.email?.message}
-                  disabled={loading}
-                  {...field}
-                  value={field.value ?? ""}
-                />
-              )}
-            />
-          </div>
-          <Button type="submit" className="w-full" loading={loading} disabled={loading}>
-            Send OTP
-          </Button>
-        </form>
-        <p className="mt-4 text-center text-sm">
-          <Link href="/login" className="text-brand-500 hover:underline">
-            Back to sign in
-          </Link>
-        </p>
+        <Link href="/login" className="mt-8 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:underline dark:text-brand-200">
+          <ArrowLeft className="h-4 w-4" /> Back to sign in
+        </Link>
       </div>
-    </div>
+    </AuthShell>
   );
 }

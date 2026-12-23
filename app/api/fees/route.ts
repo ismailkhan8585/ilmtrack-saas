@@ -1,32 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
-import { UserRole } from "@prisma/client";
+import { FeeStatus, UserRole } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { requireAuth, getSchoolIdFromSession } from "@/lib/api-auth";
+import { badRequest, notFound, requireScope } from "@/lib/api-auth";
+import { ADMIN_ROLES, canAccessStudent } from "@/lib/scope";
 
 export async function GET(req: NextRequest) {
-  const { session, error } = await requireAuth([
-    UserRole.SCHOOL_ADMIN,
-    UserRole.PARENT,
-  ]);
-  if (error) return error;
-
-  const schoolId = getSchoolIdFromSession(session!);
-  if (!schoolId) {
-    return NextResponse.json({ error: "No school assigned" }, { status: 400 });
-  }
+  const ctx = await requireScope([...ADMIN_ROLES, UserRole.PARENT, UserRole.STUDENT]);
+  if ("error" in ctx) return ctx.error;
 
   const studentId = req.nextUrl.searchParams.get("studentId");
   const status = req.nextUrl.searchParams.get("status");
+  if (!studentId) return badRequest("studentId required");
 
-  if (!studentId) {
-    return NextResponse.json({ error: "studentId required" }, { status: 400 });
-  }
+  if (!(await canAccessStudent(ctx.scope, studentId))) return notFound();
 
   const fees = await prisma.fee.findMany({
     where: {
       studentId,
-      schoolId,
-      ...(status ? { status: status as "PAID" | "UNPAID" | "PENDING" | "PARTIAL" } : {}),
+      schoolId: ctx.scope.schoolId,
+      ...(status && status in FeeStatus ? { status: status as FeeStatus } : {}),
     },
     orderBy: [{ year: "desc" }, { month: "desc" }],
   });

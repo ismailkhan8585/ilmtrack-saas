@@ -1,63 +1,113 @@
 import Link from "next/link";
-import { Share2, MessageCircle, Link2, Camera } from "lucide-react";
+import { Globe, Mail, MapPin, Phone } from "lucide-react";
 import { Logo } from "@/components/shared/logo";
+import type { PublicSchool } from "@/lib/school";
+import { VENDOR } from "@/lib/vendor";
 
-const links = {
-  Product: ["Features", "Pricing", "Demo", "Integrations"],
-  Company: ["About", "Blog", "Careers", "Contact"],
-  Support: ["Help Center", "Documentation", "Status", "API"],
-  Legal: ["Privacy", "Terms", "Security", "GDPR"],
-};
-
-export function Footer() {
+export function Footer({ school }: { school: PublicSchool }) {
   return (
-    <footer className="bg-brand-900 text-white">
+    <footer className="bg-brand-950 text-white">
       <div className="mx-auto max-w-7xl px-6 py-16">
-        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-6">
+        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-2">
-            <Logo light />
-            <p className="mt-4 text-sm text-gray-300">
-              Smart School Management for Every Institution
+            <Logo light name={school.name} subtitle={school.tagline ?? undefined} />
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/60">
+              Nurturing knowledge, character and confidence{school.totals.branches > 1 ? ` across ${school.totals.branches} campuses` : ""}.
             </p>
-            <p className="mt-2 font-urdu text-sm text-gray-300" dir="rtl">
-              علم — Knowledge for every learner
+            <p className="mt-3 font-urdu text-lg text-gold-300" dir="rtl" lang="ur">
+              علم — روشنی کا سفر
             </p>
+            <ul className="mt-6 space-y-2.5 text-sm text-white/70">
+              {school.address && (
+                <li className="flex gap-3">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold-300" /> {school.address}
+                </li>
+              )}
+              {school.phone && (
+                <li className="flex gap-3">
+                  <Phone className="mt-0.5 h-4 w-4 shrink-0 text-gold-300" /> {school.phone}
+                </li>
+              )}
+              {school.email && (
+                <li className="flex gap-3">
+                  <Mail className="mt-0.5 h-4 w-4 shrink-0 text-gold-300" />
+                  <a href={`mailto:${school.email}`} className="hover:text-white">
+                    {school.email}
+                  </a>
+                </li>
+              )}
+              {school.website && (
+                <li className="flex gap-3">
+                  <Globe className="mt-0.5 h-4 w-4 shrink-0 text-gold-300" />
+                  <a href={school.website} className="hover:text-white" target="_blank" rel="noopener noreferrer">
+                    {school.website.replace(/^https?:\/\//, "")}
+                  </a>
+                </li>
+              )}
+            </ul>
           </div>
-          {Object.entries(links).map(([title, items]) => (
-            <div key={title}>
-              <h4 className="mb-4 text-sm font-semibold uppercase tracking-wide text-gold-500">
-                {title}
-              </h4>
-              <ul className="space-y-2">
-                {items.map((item) => (
-                  <li key={item}>
-                    <Link
-                      href="#"
-                      className="text-sm text-gray-300 transition-colors hover:text-white"
-                    >
-                      {item}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+
+          <div>
+            <h4 className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-gold-300">Campuses</h4>
+            <ul className="space-y-2.5 text-sm text-white/70">
+              {school.branches.length === 0 && <li>Coming soon</li>}
+              {school.branches.map((b) => (
+                <li key={b.id}>
+                  <a href="#campuses" className="hover:text-white">
+                    {b.name}
+                  </a>
+                  {b.phone && <span className="block text-xs text-white/45">{b.phone}</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-gold-300">Quick links</h4>
+            <ul className="space-y-2.5 text-sm text-white/70">
+              <li>
+                <a href="#admissions" className="hover:text-white">
+                  Admissions
+                </a>
+              </li>
+              <li>
+                <a href="#why-us" className="hover:text-white">
+                  Why choose us
+                </a>
+              </li>
+              <li>
+                <a href="#faq" className="hover:text-white">
+                  FAQ
+                </a>
+              </li>
+              <li>
+                <Link href="/login" className="hover:text-white">
+                  Parent, student &amp; staff login
+                </Link>
+              </li>
+            </ul>
+          </div>
         </div>
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 sm:flex-row">
-          <p className="text-sm text-gray-300">
-            © {new Date().getFullYear()} IlmTrack. Made with ❤️ in Pakistan
+
+        <div className="mt-14 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-8 text-sm text-white/50 sm:flex-row">
+          <p>
+            © {new Date().getFullYear()} {school.name}. All rights reserved.
           </p>
-          <div className="flex gap-4">
-            {[Share2, MessageCircle, Link2, Camera].map((Icon, i) => (
-              <Link
-                key={i}
-                href="#"
-                className="rounded-full p-2 text-gray-300 transition-colors hover:bg-white/10 hover:text-white"
-              >
-                <Icon className="h-5 w-5" />
-              </Link>
-            ))}
-          </div>
+          <p className="text-center sm:text-right">
+            School portal by{" "}
+            <Link href={VENDOR.productPath} className="font-semibold text-white/75 hover:text-white">
+              {VENDOR.brand} school management software
+            </Link>
+            <span className="block text-xs">
+              <a href={`tel:${VENDOR.phone}`} className="hover:text-white">
+                {VENDOR.phoneDisplay}
+              </a>
+              {" · "}
+              <a href={`mailto:${VENDOR.email}`} className="hover:text-white">
+                {VENDOR.email}
+              </a>
+            </span>
+          </p>
         </div>
       </div>
     </footer>

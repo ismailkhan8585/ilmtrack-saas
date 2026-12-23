@@ -6,6 +6,7 @@ import { authConfig } from "@/auth.config";
 import { prisma } from "@/lib/prisma";
 import { loginSchema } from "@/lib/validations";
 import { logger } from "@/lib/logger";
+import { DEMO_ACCOUNTS, isDemoMode, type DemoRole } from "@/lib/demo";
 
 export { getDashboardPath, roleDashboardPaths } from "@/lib/routes";
 
@@ -32,6 +33,7 @@ declare module "next-auth" {
       email: string;
       role: UserRole;
       schoolId: string | null;
+      branchId: string | null;
       photo: string | null;
     };
   }
@@ -39,6 +41,7 @@ declare module "next-auth" {
   interface User {
     role: UserRole;
     schoolId: string | null;
+    branchId: string | null;
     photo: string | null;
   }
 }
@@ -48,6 +51,7 @@ declare module "@auth/core/jwt" {
     id: string;
     role: UserRole;
     schoolId: string | null;
+    branchId: string | null;
     photo: string | null;
   }
 }
@@ -85,6 +89,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             return null;
           }
 
+          if (!user.isActive) {
+            logger.warn("Login attempt on deactivated account", { email });
+            return null;
+          }
+
           if (user.lockedUntil && user.lockedUntil > new Date()) {
             logger.warn("Login attempt on locked account", { email });
             return null;
@@ -113,7 +122,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
           await prisma.user.update({
             where: { id: user.id },
-            data: { failedLogins: 0, lockedUntil: null },
+            data: { failedLogins: 0, lockedUntil: null, lastLoginAt: new Date() },
           });
 
           return {
@@ -122,6 +131,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             email: user.email,
             role: user.role,
             schoolId: user.schoolId,
+            branchId: user.branchId,
             photo: user.photo,
           };
         } catch (error) {
@@ -130,6 +140,31 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           });
           return null;
         }
+      },
+    }),
+    // Public demo only: one click signs in as a seeded account. No password,
+    // so visitors can't lock the shared accounts with wrong guesses.
+    Credentials({
+      id: "demo",
+      name: "demo",
+      credentials: { role: { label: "Role", type: "text" } },
+      async authorize(credentials) {
+        if (!isDemoMode()) return null;
+        const role = String(credentials?.role ?? "") as DemoRole;
+        const account = DEMO_ACCOUNTS[role];
+        if (!account) return null;
+        const user = await prisma.user.findUnique({ where: { email: account.email } });
+        if (!user || !user.isActive) return null;
+        await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } }).catch(() => undefined);
+        return {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+          schoolId: user.schoolId,
+          branchId: user.branchId,
+          photo: user.photo,
+        };
       },
     }),
   ],

@@ -1,0 +1,36 @@
+# Nightly reset of the public demo.
+#
+# Wipes the demo school and seeds it again so every visitor starts fresh.
+# Requests from "Get this for your school" (the Lead table) are kept.
+#
+# Setup: in GitHub → Settings → Secrets and variables → Actions, add
+#   DEMO_DATABASE_URL  the demo database's connection string (NEVER a real school's)
+name: Reset demo
+
+on:
+  schedule:
+    - cron: "0 21 * * *" # 21:00 UTC = 2:00 am Pakistan time
+  workflow_dispatch: {}
+
+concurrency:
+  group: reset-demo
+  cancel-in-progress: false
+
+jobs:
+  reset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.DEMO_DATABASE_URL }}
+      DEMO_MODE: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Apply schema changes (non-destructive)
+        run: npx prisma db push --skip-generate
+      - name: Reset and re-seed the demo school
+        run: npm run demo:reset

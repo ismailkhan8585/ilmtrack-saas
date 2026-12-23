@@ -1,46 +1,61 @@
 "use client";
 
 import { useState } from "react";
-import { UserRole } from "@prisma/client";
+import type { UserRole } from "@prisma/client";
 import { Sidebar } from "@/components/shared/sidebar";
-import { Navbar } from "@/components/shared/navbar";
+import { Navbar, type BranchContext } from "@/components/shared/navbar";
+import { setStoredValue, useStoredValue } from "@/lib/client-storage";
+import { DemoBanner } from "@/components/demo/demo-banner";
+
+const COLLAPSE_KEY = "ilm_sidebar_collapsed";
 
 export function DashboardShell({
   children,
   role,
   user,
   schoolName,
-  plan,
-  breadcrumbs,
+  branchLabel,
+  branchContext,
+  demo = false,
 }: {
   children: React.ReactNode;
   role: UserRole;
   user: { name: string; email: string; photo?: string | null };
-  schoolName?: string;
-  plan?: string;
-  breadcrumbs?: { label: string; href?: string }[];
+  schoolName: string;
+  /** Shown in the sidebar footer, e.g. "DHA Campus" or "All branches". */
+  branchLabel?: string | null;
+  /** Admin portal only: drives the branch switcher. */
+  branchContext?: BranchContext;
+  /** Public demo: show the demo banner above the top bar. */
+  demo?: boolean;
 }) {
-  const [collapsed, setCollapsed] = useState(false);
+  const collapsed = useStoredValue(COLLAPSE_KEY) === "1";
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  function toggle() {
+    setStoredValue(COLLAPSE_KEY, collapsed ? "0" : "1");
+  }
+
   return (
-    <div className="flex min-h-screen bg-surface-secondary dark:bg-slate-950">
+    <div className="flex min-h-screen bg-surface-secondary dark:bg-[#070c17]">
       <Sidebar
         role={role}
         schoolName={schoolName}
-        plan={plan}
+        branchLabel={branchLabel}
         collapsed={collapsed}
-        onToggle={() => setCollapsed(!collapsed)}
+        onToggle={toggle}
         mobileOpen={mobileOpen}
         onMobileClose={() => setMobileOpen(false)}
       />
-      <div className="flex flex-1 flex-col overflow-hidden">
+      <div className="flex min-w-0 flex-1 flex-col">
+        {demo && <DemoBanner signedIn source={`portal:${role}`} />}
         <Navbar
-          breadcrumbs={breadcrumbs}
+          role={role}
           user={user}
+          branchContext={branchContext}
           onMenuClick={() => setMobileOpen(true)}
         />
-        <main className="flex-1 overflow-y-auto">{children}</main>
+        <main className="flex flex-1 flex-col">{children}</main>
       </div>
     </div>
   );

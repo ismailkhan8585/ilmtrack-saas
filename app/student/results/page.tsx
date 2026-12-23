@@ -1,21 +1,7 @@
-import { PageWrapper } from "@/components/layout/page-wrapper";
-import { PageHeader } from "@/components/layout/page-header";
-import { StudentResults } from "./student-results";
-import { auth } from "@/lib/auth";
-import { getStudentByUserId } from "@/lib/portal";
-import { redirect } from "next/navigation";
+import { StudentFrame } from "@/components/portal/student-frame";
+import { ResultsView } from "@/components/portal/results-view";
+import { loadResults } from "@/lib/student-portal";
 
-export const dynamic = "force-dynamic";
-
-export default async function StudentResultsPage() {
-  const session = await auth();
-  const student = session ? await getStudentByUserId(session.user.id) : null;
-  if (!student) redirect("/student/dashboard");
-
-  return (
-    <PageWrapper>
-      <PageHeader title="My Results" />
-      <StudentResults studentId={student.id} />
-    </PageWrapper>
-  );
+export default function StudentResultsPage() {
+  return <StudentFrame render={async (s) => <ResultsView studentId={s.id} exams={await loadResults(s.id)} />} />;
 }

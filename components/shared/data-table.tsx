@@ -3,13 +3,14 @@
 import {
   flexRender,
   getCoreRowModel,
+  getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
   type ColumnDef,
   type SortingState,
 } from "@tanstack/react-table";
 import { useState } from "react";
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -17,12 +18,14 @@ interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
   loading?: boolean;
+  pageSize?: number;
 }
 
 export function DataTable<TData, TValue>({
   columns,
   data,
   loading,
+  pageSize = 25,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = useState<SortingState>([]);
 
@@ -32,8 +35,11 @@ export function DataTable<TData, TValue>({
     columns,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
     onSortingChange: setSorting,
     state: { sorting },
+    initialState: { pagination: { pageSize } },
+    autoResetPageIndex: true,
   });
 
   if (loading) {
@@ -46,73 +52,114 @@ export function DataTable<TData, TValue>({
     );
   }
 
+  const { pageIndex } = table.getState().pagination;
+  const pageCount = table.getPageCount();
+  const total = data.length;
+  const from = total === 0 ? 0 : pageIndex * pageSize + 1;
+  const to = Math.min(total, (pageIndex + 1) * pageSize);
+
   return (
-    <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white text-gray-900 dark:border-slate-800 dark:bg-slate-900 dark:text-white">
-      <table className="w-full text-sm">
-        <thead className="sticky top-0 bg-gray-100 dark:bg-slate-800">
-          {table.getHeaderGroups().map((hg) => (
-            <tr key={hg.id}>
-              {hg.headers.map((header) => (
-                <th
-                  key={header.id}
-                  className="px-6 py-3 text-left font-semibold text-gray-700 dark:text-gray-200"
-                >
-                  {header.isPlaceholder ? null : (
-                    <button
-                      type="button"
-                      className={cn(
-                        "flex items-center gap-1",
-                        header.column.getCanSort() && "cursor-pointer hover:text-gray-950 dark:hover:text-white"
-                      )}
-                      onClick={header.column.getToggleSortingHandler()}
-                    >
-                      {flexRender(header.column.columnDef.header, header.getContext())}
-                      {header.column.getCanSort() && (
-                        <>
-                          {header.column.getIsSorted() === "asc" && (
-                            <ArrowUp className="h-3.5 w-3.5" />
-                          )}
-                          {header.column.getIsSorted() === "desc" && (
-                            <ArrowDown className="h-3.5 w-3.5" />
-                          )}
-                          {!header.column.getIsSorted() && (
-                            <ArrowUpDown className="h-3.5 w-3.5 opacity-40" />
-                          )}
-                        </>
-                      )}
-                    </button>
-                  )}
-                </th>
-              ))}
-            </tr>
-          ))}
-        </thead>
-        <tbody>
-          {table.getRowModel().rows.length === 0 ? (
-            <tr>
-              <td colSpan={columns.length} className="px-6 py-12 text-center text-gray-600 dark:text-gray-300">
-                No records found
-              </td>
-            </tr>
-          ) : (
-            table.getRowModel().rows.map((row, i) => (
-              <tr
-                key={row.id}
-                className={cn(
-                  "group border-t transition-colors hover:bg-blue-50/50",
-                  i % 2 === 0 && "bg-gray-50/30"
-                )}
-              >
-                {row.getVisibleCells().map((cell) => (
-                  <td key={cell.id} className="px-6 py-4">
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </td>
+    <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white text-slate-900 shadow-card dark:border-slate-800 dark:bg-slate-900/80 dark:text-white">
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead className="border-b border-slate-100 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-800/40">
+            {table.getHeaderGroups().map((hg) => (
+              <tr key={hg.id}>
+                {hg.headers.map((header) => (
+                  <th
+                    key={header.id}
+                    className="whitespace-nowrap px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
+                  >
+                    {header.isPlaceholder ? null : header.column.getCanSort() ? (
+                      <button
+                        type="button"
+                        className="inline-flex items-center gap-1 uppercase hover:text-slate-900 dark:hover:text-white"
+                        onClick={header.column.getToggleSortingHandler()}
+                      >
+                        {flexRender(header.column.columnDef.header, header.getContext())}
+                        {header.column.getIsSorted() === "asc" ? (
+                          <ArrowUp className="h-3.5 w-3.5" />
+                        ) : header.column.getIsSorted() === "desc" ? (
+                          <ArrowDown className="h-3.5 w-3.5" />
+                        ) : (
+                          <ArrowUpDown className="h-3.5 w-3.5 opacity-40" />
+                        )}
+                      </button>
+                    ) : (
+                      flexRender(header.column.columnDef.header, header.getContext())
+                    )}
+                  </th>
                 ))}
               </tr>
-            ))
-          )}
-        </tbody>
-      </table>
+            ))}
+          </thead>
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            {table.getRowModel().rows.length === 0 ? (
+              <tr>
+                <td colSpan={columns.length} className="px-6 py-14 text-center text-slate-500">
+                  No records match your filters
+                </td>
+              </tr>
+            ) : (
+              table.getRowModel().rows.map((row) => (
+                <tr key={row.id} className="group transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
+                  {row.getVisibleCells().map((cell) => (
+                    <td key={cell.id} className="px-5 py-3">
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </td>
+                  ))}
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {pageCount > 1 && (
+        <div className="flex items-center justify-between gap-3 border-t border-slate-100 px-5 py-3 text-sm dark:border-slate-800">
+          <p className="tabular text-slate-500">
+            {from}–{to} of {total}
+          </p>
+          <div className="flex items-center gap-1">
+            <PageButton onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()} label="Previous page">
+              <ChevronLeft className="h-4 w-4" />
+            </PageButton>
+            <span className="tabular px-2 text-slate-600 dark:text-slate-300">
+              Page {pageIndex + 1} of {pageCount}
+            </span>
+            <PageButton onClick={() => table.nextPage()} disabled={!table.getCanNextPage()} label="Next page">
+              <ChevronRight className="h-4 w-4" />
+            </PageButton>
+          </div>
+        </div>
+      )}
     </div>
+  );
+}
+
+function PageButton({
+  children,
+  onClick,
+  disabled,
+  label,
+}: {
+  children: React.ReactNode;
+  onClick: () => void;
+  disabled: boolean;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      className={cn(
+        "rounded-lg border border-slate-200 p-1.5 text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800",
+        disabled && "pointer-events-none opacity-40"
+      )}
+    >
+      {children}
+    </button>
   );
 }

@@ -8,8 +8,8 @@ const Card = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "rounded-2xl border border-gray-200 bg-white p-6 text-gray-900 shadow-card dark:border-slate-800 dark:bg-slate-900 dark:text-white",
-      hover && "transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card-hover",
+      "rounded-2xl border border-slate-200/80 bg-white p-6 text-slate-900 shadow-card dark:border-slate-800 dark:bg-slate-900/80 dark:text-white",
+      hover && "transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-card-hover dark:hover:border-slate-700",
       className
     )}
     {...props}
@@ -23,13 +23,13 @@ const CardHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement
 
 const CardTitle = ({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
   <h3
-    className={cn("font-display text-xl font-semibold leading-none tracking-tight text-gray-900 dark:text-white", className)}
+    className={cn("font-display text-lg font-semibold leading-tight tracking-tight text-slate-900 dark:text-white", className)}
     {...props}
   />
 );
 
 const CardDescription = ({ className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) => (
-  <p className={cn("text-sm text-gray-600 dark:text-gray-300", className)} {...props} />
+  <p className={cn("text-sm text-slate-500 dark:text-slate-400", className)} {...props} />
 );
 
 const CardContent = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (

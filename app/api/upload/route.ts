@@ -1,26 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { UserRole } from "@prisma/client";
-import { requireAuth, checkRateLimit } from "@/lib/api-auth";
+import { requireScope, checkRateLimit, demoBlocked } from "@/lib/api-auth";
+import { ADMIN_ROLES } from "@/lib/scope";
 import { getCloudinaryFolder, uploadToCloudinary, type UploadFolder } from "@/lib/cloudinary";
 
 const MAX_SIZE = 5 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "application/pdf"];
 
 export async function POST(req: NextRequest) {
-  const { session, error } = await requireAuth([
-    UserRole.SCHOOL_ADMIN,
-    UserRole.TEACHER,
-    UserRole.SUPER_ADMIN,
-  ]);
-  if (error) return error;
+  const blocked = demoBlocked();
+  if (blocked) return blocked;
+  const ctx = await requireScope([...ADMIN_ROLES, UserRole.TEACHER]);
+  if ("error" in ctx) return ctx.error;
+  const { scope } = ctx;
 
-  const rateLimited = checkRateLimit(`upload-${session!.user.id}`, "upload");
+  const rateLimited = checkRateLimit(`upload-${scope.userId}`, "upload");
   if (rateLimited) return rateLimited;
-
-  const schoolId = session!.user.schoolId;
-  if (!schoolId) {
-    return NextResponse.json({ error: "No school assigned" }, { status: 400 });
-  }
 
   const formData = await req.formData();
   const file = formData.get("file") as File | null;
@@ -39,7 +34,7 @@ export async function POST(req: NextRequest) {
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());
-  const folder = getCloudinaryFolder(schoolId, type);
+  const folder = getCloudinaryFolder(scope.schoolId, type, scope.branchId);
   const resourceType = file.type === "application/pdf" ? "raw" : "image";
   const url = await uploadToCloudinary(buffer, folder, resourceType);
 

@@ -1,29 +1,45 @@
 import { NextRequest, NextResponse } from "next/server";
-import { UserRole } from "@prisma/client";
+import { FeeStatus, UserRole } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { requireAuth, getSchoolIdFromSession } from "@/lib/api-auth";
+import { badRequest, notFound, requireScope } from "@/lib/api-auth";
+import { ADMIN_ROLES, canAccessStudent, scopeWhere } from "@/lib/scope";
 
 export async function GET(req: NextRequest) {
-  const { session, error } = await requireAuth([UserRole.SCHOOL_ADMIN, UserRole.PARENT]);
-  if (error) return error;
+  const ctx = await requireScope([...ADMIN_ROLES, UserRole.PARENT]);
+  if ("error" in ctx) return ctx.error;
+  const { scope } = ctx;
 
-  const schoolId = getSchoolIdFromSession(session!);
-  if (!schoolId) return NextResponse.json({ error: "No school" }, { status: 400 });
-
-  const studentId = req.nextUrl.searchParams.get("studentId");
-  const cursor = req.nextUrl.searchParams.get("cursor");
+  const params = req.nextUrl.searchParams;
+  const studentId = params.get("studentId");
+  const cursor = params.get("cursor");
+  const status = params.get("status");
   const limit = 30;
+
+  // Parents only ever see their own child's ledger.
+  if (scope.role === UserRole.PARENT) {
+    if (!studentId) return badRequest("studentId required");
+    if (!(await canAccessStudent(scope, studentId))) return notFound();
+  }
 
   const fees = await prisma.fee.findMany({
     where: {
-      schoolId,
+      ...(scope.role === UserRole.PARENT ? { schoolId: scope.schoolId } : scopeWhere(scope)),
       ...(studentId ? { studentId } : {}),
+      ...(status && status in FeeStatus ? { status: status as FeeStatus } : {}),
     },
     take: limit + 1,
     ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-    orderBy: [{ paidAt: "desc" }, { createdAt: "desc" }],
+    orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
     include: {
-      student: { select: { name: true, studentId: true, class: { select: { name: true } } } },
+      payment: { select: { id: true, receiptNumber: true, method: true } },
+      student: {
+        select: {
+          name: true,
+          studentId: true,
+          class: { select: { name: true } },
+          branch: { select: { name: true } },
+        },
+      },
     },
   });
 

@@ -9,6 +9,7 @@ export async function createAuditLog(params: {
   newValue?: unknown;
   ip?: string;
   schoolId?: string | null;
+  branchId?: string | null;
 }) {
   await prisma.auditLog.create({
     data: {
@@ -20,6 +21,7 @@ export async function createAuditLog(params: {
       newValue: params.newValue as object | undefined,
       ip: params.ip,
       schoolId: params.schoolId ?? undefined,
+      branchId: params.branchId ?? undefined,
     },
   });
 }

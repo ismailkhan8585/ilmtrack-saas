@@ -5,25 +5,27 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-60 active:scale-[0.97]",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950 disabled:pointer-events-none disabled:opacity-55 active:scale-[0.98] [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         primary:
-          "bg-brand-500 text-white shadow-sm hover:bg-brand-600 hover:shadow-md",
+          "bg-brand-500 text-white shadow-sm shadow-brand-900/20 hover:bg-brand-600 hover:shadow-md dark:bg-brand-300 dark:text-brand-950 dark:hover:bg-brand-200",
         secondary:
-          "border-2 border-brand-500 bg-white text-brand-700 hover:bg-brand-50 hover:text-brand-800",
-        danger: "bg-red-500 text-white hover:bg-red-600",
-        ghost: "bg-transparent text-gray-800 hover:bg-gray-100 hover:text-gray-950",
-        gold: "bg-gold-500 text-brand-900 shadow-sm hover:bg-gold-400",
+          "border border-brand-200 bg-white text-brand-700 hover:border-brand-300 hover:bg-brand-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800",
+        danger: "bg-red-600 text-white shadow-sm hover:bg-red-700",
+        ghost:
+          "bg-transparent text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white",
+        gold: "bg-gradient-to-b from-gold-400 to-gold-500 text-brand-900 shadow-sm shadow-gold-600/30 hover:from-gold-300 hover:to-gold-400 hover:shadow-glow",
         outline:
-          "border border-gray-300 bg-white text-gray-900 hover:bg-surface-secondary hover:text-brand-700",
+          "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 hover:text-brand-700 dark:border-slate-700 dark:bg-transparent dark:text-slate-100 dark:hover:bg-slate-800",
+        soft: "bg-brand-50 text-brand-700 hover:bg-brand-100 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700",
       },
       size: {
         default: "h-10 px-4 py-2",
-        sm: "h-8 rounded-md px-3 text-xs",
-        lg: "h-12 rounded-lg px-6 text-base",
-        icon: "h-10 w-10 rounded-full p-2",
+        sm: "h-8 rounded-lg px-3 text-xs",
+        lg: "h-12 rounded-xl px-6 text-base",
+        icon: "h-9 w-9 rounded-lg p-2",
       },
     },
     defaultVariants: {
@@ -65,7 +67,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {loading ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" />
-            Loading...
+            Please wait…
           </>
         ) : (
           children

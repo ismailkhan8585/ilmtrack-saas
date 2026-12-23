@@ -1,21 +1,8 @@
-import { redirect } from "next/navigation";
-import { PageWrapper } from "@/components/layout/page-wrapper";
-import { PageHeader } from "@/components/layout/page-header";
-import { ParentResults } from "./parent-results";
-import { auth } from "@/lib/auth";
-import { getParentChildren } from "@/lib/portal";
+import { ParentFrame } from "@/components/portal/parent-frame";
+import { ResultsView } from "@/components/portal/results-view";
+import { loadResults } from "@/lib/student-portal";
 
-export const dynamic = "force-dynamic";
-
-export default async function ParentResultsPage() {
-  const session = await auth();
-  if (!session?.user.schoolId) redirect("/login");
-  const list = await getParentChildren(session.user.id, session.user.schoolId);
-
-  return (
-    <PageWrapper>
-      <PageHeader title="Results" description="Exam results and report cards" />
-      <ParentResults childList={list.map((c) => ({ id: c.id, name: c.name, studentId: c.studentId, class: c.class }))} />
-    </PageWrapper>
-  );
+export default async function ParentResultsPage({ searchParams }: { searchParams: Promise<{ child?: string }> }) {
+  const { child } = await searchParams;
+  return <ParentFrame requested={child} render={async (s) => <ResultsView studentId={s.id} exams={await loadResults(s.id)} />} />;
 }

@@ -1,19 +1,15 @@
 import { NextResponse } from "next/server";
-import { UserRole, FeeStatus } from "@prisma/client";
+import { FeeStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { requireAuth, getSchoolIdFromSession } from "@/lib/api-auth";
+import { requireScope } from "@/lib/api-auth";
+import { ADMIN_ROLES, scopeWhere } from "@/lib/scope";
 
 export async function GET() {
-  const { session, error } = await requireAuth([UserRole.SCHOOL_ADMIN]);
-  if (error) return error;
-
-  const schoolId = getSchoolIdFromSession(session!);
-  if (!schoolId) {
-    return NextResponse.json({ error: "No school assigned" }, { status: 400 });
-  }
+  const ctx = await requireScope(ADMIN_ROLES);
+  if ("error" in ctx) return ctx.error;
 
   const unpaidFees = await prisma.fee.findMany({
-    where: { schoolId, status: FeeStatus.UNPAID },
+    where: { ...scopeWhere(ctx.scope), status: { not: FeeStatus.PAID } },
     include: {
       student: {
         select: {
@@ -21,37 +17,35 @@ export async function GET() {
           name: true,
           studentId: true,
           phone: true,
+          fatherName: true,
           class: { select: { name: true } },
+          branch: { select: { name: true } },
         },
       },
     },
     orderBy: [{ year: "asc" }, { month: "asc" }],
   });
 
-  const byStudent = new Map<
-    string,
-    {
-      student: (typeof unpaidFees)[0]["student"];
-      totalDue: number;
-      fees: { type: string; month: number; year: number; amount: number }[];
-    }
-  >();
+  type Entry = {
+    student: (typeof unpaidFees)[number]["student"];
+    totalDue: number;
+    oldest: { month: number; year: number };
+    fees: { type: string; month: number; year: number; amount: number }[];
+  };
+  const byStudent = new Map<string, Entry>();
 
   for (const fee of unpaidFees) {
-    const key = fee.studentId;
-    const entry = byStudent.get(key) ?? {
-      student: fee.student,
-      totalDue: 0,
-      fees: [],
-    };
+    const entry =
+      byStudent.get(fee.studentId) ??
+      ({
+        student: fee.student,
+        totalDue: 0,
+        oldest: { month: fee.month, year: fee.year },
+        fees: [],
+      } satisfies Entry);
     entry.totalDue += fee.amount;
-    entry.fees.push({
-      type: fee.type,
-      month: fee.month,
-      year: fee.year,
-      amount: fee.amount,
-    });
-    byStudent.set(key, entry);
+    entry.fees.push({ type: fee.type, month: fee.month, year: fee.year, amount: fee.amount });
+    byStudent.set(fee.studentId, entry);
   }
 
   return NextResponse.json({

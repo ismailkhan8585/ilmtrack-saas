@@ -1,43 +1,38 @@
 import { NextRequest, NextResponse } from "next/server";
 import { UserRole } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { requireAuth, getSchoolIdFromSession } from "@/lib/api-auth";
+import { requireScope } from "@/lib/api-auth";
+import { ADMIN_ROLES, scopeWhere } from "@/lib/scope";
 
 export async function GET(req: NextRequest) {
-  const { session, error } = await requireAuth([
-    UserRole.SCHOOL_ADMIN,
-    UserRole.TEACHER,
-  ]);
-  if (error) return error;
-
-  const schoolId = getSchoolIdFromSession(session!);
-  if (!schoolId) {
-    return NextResponse.json({ error: "No school assigned" }, { status: 400 });
-  }
+  const ctx = await requireScope([...ADMIN_ROLES, UserRole.TEACHER]);
+  if ("error" in ctx) return ctx.error;
 
   const q = req.nextUrl.searchParams.get("q")?.trim() ?? "";
-  if (q.length < 1) {
-    return NextResponse.json({ students: [] });
-  }
+  if (q.length < 1) return NextResponse.json({ students: [] });
 
   const students = await prisma.student.findMany({
     where: {
-      schoolId,
+      ...scopeWhere(ctx.scope),
       status: "ACTIVE",
       OR: [
         { name: { contains: q, mode: "insensitive" } },
         { studentId: { contains: q, mode: "insensitive" } },
         { fatherName: { contains: q, mode: "insensitive" } },
+        { phone: { contains: q } },
       ],
     },
     take: 10,
+    orderBy: { name: "asc" },
     select: {
       id: true,
       studentId: true,
       name: true,
+      fatherName: true,
       photo: true,
       class: { select: { name: true } },
       section: { select: { name: true } },
+      branch: { select: { name: true } },
     },
   });
 

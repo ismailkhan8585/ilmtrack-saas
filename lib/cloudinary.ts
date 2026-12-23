@@ -22,9 +22,12 @@ export type UploadFolder =
 
 export function getCloudinaryFolder(
   schoolId: string,
-  type: UploadFolder
+  type: UploadFolder,
+  branchId?: string | null
 ): string {
-  return `school/${schoolId}/${type}`;
+  return branchId
+    ? `school/${schoolId}/branch/${branchId}/${type}`
+    : `school/${schoolId}/${type}`;
 }
 
 export async function uploadToCloudinary(

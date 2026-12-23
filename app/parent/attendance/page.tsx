@@ -1,21 +1,8 @@
-import { redirect } from "next/navigation";
-import { PageWrapper } from "@/components/layout/page-wrapper";
-import { PageHeader } from "@/components/layout/page-header";
-import { ParentAttendance } from "./parent-attendance";
-import { auth } from "@/lib/auth";
-import { getParentChildren } from "@/lib/portal";
+import { ParentFrame } from "@/components/portal/parent-frame";
+import { AttendanceView } from "@/components/portal/attendance-view";
+import { loadAttendance } from "@/lib/student-portal";
 
-export const dynamic = "force-dynamic";
-
-export default async function ParentAttendancePage() {
-  const session = await auth();
-  if (!session?.user.schoolId) redirect("/login");
-  const list = await getParentChildren(session.user.id, session.user.schoolId);
-
-  return (
-    <PageWrapper>
-      <PageHeader title="Attendance" description="Your child's attendance record" />
-      <ParentAttendance childList={list.map((c) => ({ id: c.id, name: c.name, studentId: c.studentId, class: c.class }))} />
-    </PageWrapper>
-  );
+export default async function ParentAttendancePage({ searchParams }: { searchParams: Promise<{ child?: string }> }) {
+  const { child } = await searchParams;
+  return <ParentFrame requested={child} render={async (s) => <AttendanceView data={await loadAttendance(s.id)} />} />;
 }

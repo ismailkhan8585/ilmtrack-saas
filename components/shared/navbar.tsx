@@ -1,135 +1,120 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { signOut } from "next-auth/react";
-import {
-  Bell,
-  HelpCircle,
-  Search,
-  Menu,
-  LogOut,
-  User,
-  Settings,
-} from "lucide-react";
+import type { UserRole } from "@prisma/client";
+import { ChevronDown, Globe, LogOut, Menu, Settings } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Input } from "@/components/ui/input";
+import { BranchSwitcher, type SwitcherBranch } from "@/components/shared/branch-switcher";
+import { GlobalSearch } from "@/components/shared/global-search";
+import { NoticeBell } from "@/components/shared/notice-bell";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { isAdminRole, roleLabels, rolePortalPrefix } from "@/lib/routes";
+
+export type BranchContext = {
+  branches: SwitcherBranch[];
+  activeBranchId: string | null;
+  canSwitch: boolean;
+};
 
 export function Navbar({
-  breadcrumbs = [],
+  role,
   user,
+  branchContext,
   onMenuClick,
 }: {
-  breadcrumbs?: { label: string; href?: string }[];
+  role: UserRole;
   user: { name: string; email: string; photo?: string | null };
+  branchContext?: BranchContext;
   onMenuClick?: () => void;
 }) {
-  const [showNotifications, setShowNotifications] = useState(false);
-  const [showUserMenu, setShowUserMenu] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const isAdmin = isAdminRole(role);
+  const portal = rolePortalPrefix[role];
 
-  const notifications = [
-    { id: "1", title: "Fee collected", time: "2 min ago", group: "Today" },
-    { id: "2", title: "New student enrolled", time: "1 hour ago", group: "Today" },
-    { id: "3", title: "Attendance marked", time: "Yesterday", group: "Yesterday" },
-  ];
+  useEffect(() => {
+    function onClick(e: MouseEvent) {
+      if (!menuRef.current?.contains(e.target as Node)) setMenuOpen(false);
+    }
+    window.addEventListener("mousedown", onClick);
+    return () => window.removeEventListener("mousedown", onClick);
+  }, []);
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b border-surface-border bg-white/95 px-4 text-gray-900 shadow-sm backdrop-blur lg:px-6 dark:border-slate-800 dark:bg-slate-900/95 dark:text-white">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200/80 bg-white/80 px-4 backdrop-blur-xl lg:px-6 dark:border-slate-800 dark:bg-slate-950/70">
       <button
         type="button"
-        className="rounded-lg p-2 text-gray-700 hover:bg-gray-100 hover:text-gray-950 lg:hidden dark:text-gray-200 dark:hover:bg-slate-800"
+        className="rounded-xl p-2 text-slate-700 hover:bg-slate-100 lg:hidden dark:text-slate-200 dark:hover:bg-slate-800"
         onClick={onMenuClick}
         aria-label="Open menu"
       >
         <Menu className="h-5 w-5" />
       </button>
 
-      <nav className="hidden items-center gap-1 text-sm md:flex">
-        {breadcrumbs.map((crumb, i) => (
-          <span key={crumb.label} className="flex items-center gap-1">
-            {i > 0 && <span className="text-gray-500 dark:text-gray-400">/</span>}
-            {crumb.href ? (
-              <Link href={crumb.href} className="text-gray-600 hover:text-brand-700 dark:text-gray-300 dark:hover:text-white">
-                {crumb.label}
-              </Link>
-            ) : (
-              <span className="font-medium text-gray-900 dark:text-white">{crumb.label}</span>
-            )}
-          </span>
-        ))}
-      </nav>
+      {branchContext && (
+        <BranchSwitcher
+          branches={branchContext.branches}
+          activeBranchId={branchContext.activeBranchId}
+          canSwitch={branchContext.canSwitch}
+          className="max-w-[220px]"
+        />
+      )}
 
-      <div className="mx-auto hidden max-w-md flex-1 md:block">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-600" />
-          <Input
-            placeholder="Search students, fees, reports... (⌘K)"
-            className="rounded-full border border-gray-200 bg-gray-100 pl-10 text-gray-950 placeholder:text-gray-600 focus:ring-brand-500"
-          />
+      {isAdmin && (
+        <div className="hidden flex-1 justify-center md:flex">
+          <GlobalSearch showBranch={branchContext?.canSwitch && !branchContext.activeBranchId} />
         </div>
-      </div>
+      )}
 
-      <div className="ml-auto flex items-center gap-2">
-        <button
-          type="button"
-          className="relative rounded-full p-2 hover:bg-gray-100 dark:hover:bg-slate-800"
-          onClick={() => setShowNotifications(!showNotifications)}
-          aria-label="Notifications"
-        >
-          <Bell className="h-5 w-5 text-gray-700 dark:text-gray-200" />
-          <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-red-500" />
-        </button>
+      <div className="ml-auto flex items-center gap-1">
+        <NoticeBell viewAllHref={`${portal}/notices`} />
+        <ThemeToggle />
 
-        {showNotifications && (
-          <div className="absolute right-4 top-16 z-50 max-h-[400px] w-80 overflow-y-auto rounded-2xl border border-gray-200 bg-white text-gray-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-white">
-            <div className="border-b border-gray-200 p-4 font-semibold dark:border-slate-700">Notifications</div>
-            {["Today", "Yesterday"].map((group) => (
-              <div key={group}>
-                <p className="px-4 py-2 text-xs font-semibold uppercase text-gray-600 dark:text-gray-300">{group}</p>
-                {notifications
-                  .filter((n) => n.group === group)
-                  .map((n) => (
-                    <div key={n.id} className="border-b border-gray-100 px-4 py-3 last:border-0 hover:bg-gray-50 dark:border-slate-800 dark:hover:bg-slate-800">
-                      <p className="text-sm font-medium">{n.title}</p>
-                      <p className="text-xs text-gray-600 dark:text-gray-300">{n.time}</p>
-                    </div>
-                  ))}
-              </div>
-            ))}
-          </div>
-        )}
-
-        <button type="button" className="rounded-full p-2 hover:bg-gray-100 dark:hover:bg-slate-800" aria-label="Help">
-          <HelpCircle className="h-5 w-5 text-gray-700 dark:text-gray-200" />
-        </button>
-
-        <div className="relative">
+        <div ref={menuRef} className="relative ml-1">
           <button
             type="button"
-            onClick={() => setShowUserMenu(!showUserMenu)}
-            className="flex items-center gap-2 rounded-full p-1 hover:bg-gray-100 dark:hover:bg-slate-800"
+            onClick={() => setMenuOpen((o) => !o)}
+            className="flex items-center gap-2 rounded-xl p-1 pr-2 transition hover:bg-slate-100 dark:hover:bg-slate-800"
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
           >
-            <Avatar className="h-9 w-9">
+            <Avatar className="h-8 w-8 ring-2 ring-white dark:ring-slate-900">
               <AvatarImage src={user.photo ?? undefined} alt={user.name} />
-              <AvatarFallback name={user.name} />
+              <AvatarFallback name={user.name} className="text-xs" />
             </Avatar>
+            <span className="hidden text-left leading-tight sm:block">
+              <span className="block max-w-[140px] truncate text-sm font-semibold text-slate-900 dark:text-white">
+                {user.name}
+              </span>
+              <span className="block text-[11px] text-slate-500 dark:text-slate-400">{roleLabels[role]}</span>
+            </span>
+            <ChevronDown className="hidden h-4 w-4 text-slate-400 sm:block" />
           </button>
-          {showUserMenu && (
-            <div className="absolute right-0 top-12 z-50 w-56 rounded-xl border border-gray-200 bg-white py-2 text-gray-900 shadow-xl dark:border-slate-700 dark:bg-slate-900 dark:text-white">
-              <div className="border-b border-gray-200 px-4 py-3 dark:border-slate-700">
-                <p className="font-medium">{user.name}</p>
-                <p className="text-xs text-gray-600 dark:text-gray-300">{user.email}</p>
+
+          {menuOpen && (
+            <div
+              role="menu"
+              className="absolute right-0 top-12 z-50 w-60 overflow-hidden rounded-2xl border border-slate-200 bg-white py-1.5 text-slate-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+            >
+              <div className="border-b border-slate-100 px-4 pb-3 pt-2 dark:border-slate-800">
+                <p className="truncate font-semibold">{user.name}</p>
+                <p className="truncate text-xs text-slate-500 dark:text-slate-400">{user.email}</p>
               </div>
-              <button type="button" className="flex w-full items-center gap-2 px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-slate-800">
-                <User className="h-4 w-4" /> Profile
-              </button>
-              <button type="button" className="flex w-full items-center gap-2 px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-slate-800">
-                <Settings className="h-4 w-4" /> Settings
-              </button>
+              {isAdmin && (
+                <MenuLink href="/admin/settings" icon={<Settings className="h-4 w-4" />} onClick={() => setMenuOpen(false)}>
+                  Settings
+                </MenuLink>
+              )}
+              <MenuLink href="/" icon={<Globe className="h-4 w-4" />} onClick={() => setMenuOpen(false)}>
+                School website
+              </MenuLink>
               <button
                 type="button"
+                role="menuitem"
                 onClick={() => signOut({ callbackUrl: "/login" })}
-                className="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+                className="flex w-full items-center gap-2.5 px-4 py-2 text-sm text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10"
               >
                 <LogOut className="h-4 w-4" /> Sign out
               </button>
@@ -138,5 +123,29 @@ export function Navbar({
         </div>
       </div>
     </header>
+  );
+}
+
+function MenuLink({
+  href,
+  icon,
+  children,
+  onClick,
+}: {
+  href: string;
+  icon: React.ReactNode;
+  children: React.ReactNode;
+  onClick: () => void;
+}) {
+  return (
+    <Link
+      href={href}
+      role="menuitem"
+      onClick={onClick}
+      className="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
+    >
+      {icon}
+      {children}
+    </Link>
   );
 }

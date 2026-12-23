@@ -1,58 +1,109 @@
 @import "tailwindcss";
 @import "../styles/animations.css";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --brand-primary: #1e3a5f;
-  --brand-accent: #f4a829;
-  --font-inter: "Inter", "Segoe UI", system-ui, sans-serif;
-  --font-plus-jakarta: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  --background: #f6f8fb;
+  --foreground: #0b1324;
+  --font-inter: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-plus-jakarta: "Plus Jakarta Sans", "Inter", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   --font-noto-nastaliq: "Noto Nastaliq Urdu", Georgia, serif;
   --font-jetbrains: "JetBrains Mono", Consolas, "Courier New", monospace;
+
+  /* Chart roles (see components/charts). Light values; dark values below. */
+  --chart-series-1: #257de0;
+  --chart-grid: #e7ebf2;
+  --chart-axis: #64748b;
+  --status-good: #15803d;
+  --status-warning: #d97706;
+  --status-critical: #dc2626;
+  --status-neutral: #6366f1;
+}
+
+.dark {
+  --background: #070c17;
+  --foreground: #eef2f8;
+  --chart-series-1: #338ced;
+  --chart-grid: #1c2638;
+  --chart-axis: #94a3b8;
+  --status-good: #22c55e;
+  --status-warning: #f59e0b;
+  --status-critical: #f87171;
+  --status-neutral: #818cf8;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-brand-50: #eef2ff;
-  --color-brand-100: #e0e7ff;
-  --color-brand-200: #c7d2fe;
-  --color-brand-300: #a5b4fc;
-  --color-brand-400: #818cf8;
+
+  /* Navy brand scale — one hue family from tint to ink. */
+  --color-brand-50: #f2f5fb;
+  --color-brand-100: #e3e9f5;
+  --color-brand-200: #c6d2ea;
+  --color-brand-300: #9bb0d6;
+  --color-brand-400: #6585bb;
   --color-brand-500: #1e3a5f;
-  --color-brand-600: #172d4a;
-  --color-brand-700: #112236;
-  --color-brand-800: #0c1829;
-  --color-brand-900: #07101c;
+  --color-brand-600: #18304f;
+  --color-brand-700: #132640;
+  --color-brand-800: #0e1c30;
+  --color-brand-900: #091321;
+  --color-brand-950: #050b14;
+
+  /* Gold accent. */
+  --color-gold-50: #fff8eb;
+  --color-gold-100: #feecc7;
+  --color-gold-200: #fdd78a;
+  --color-gold-300: #fcc14d;
   --color-gold-400: #fbbf24;
   --color-gold-500: #f4a829;
   --color-gold-600: #d97706;
+  --color-gold-700: #b45309;
+
   --color-surface: #ffffff;
-  --color-surface-secondary: #f8fafc;
-  --color-surface-tertiary: #f1f5f9;
-  --color-surface-border: #e2e8f0;
+  --color-surface-secondary: #f6f8fb;
+  --color-surface-tertiary: #eef2f7;
+  --color-surface-border: #e4e9f1;
+
   --font-sans: var(--font-inter);
   --font-display: var(--font-plus-jakarta);
   --font-urdu: var(--font-noto-nastaliq);
   --font-mono: var(--font-jetbrains);
+
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-card-hover: 0 4px 6px -2px rgba(15, 23, 42, 0.05), 0 12px 24px -6px rgba(15, 23, 42, 0.12);
+  --shadow-glow: 0 0 0 1px rgba(244, 168, 41, 0.25), 0 10px 30px -10px rgba(244, 168, 41, 0.45);
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-shimmer: shimmer 2s infinite;
+  --animate-fade-up: fade-up 0.5s ease-out both;
 }
 
-.dark {
-  --background: #0f172a;
-  --foreground: #f8fafc;
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-inter), system-ui, sans-serif;
+  font-family: var(--font-inter);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
-/* Keeps existing muted Tailwind utility usage readable across cards, tables, and dark panels. */
+::selection {
+  background: rgba(244, 168, 41, 0.3);
+}
+
+/* Keeps muted Tailwind utility usage readable across cards, tables, and dark panels. */
 html:not(.dark) .text-gray-400,
 html:not(.dark) .text-gray-500 {
-  color: #4b5563;
+  color: #5b6474;
 }
 
 html:not(.dark) .placeholder\:text-gray-400::placeholder,
@@ -60,26 +111,38 @@ html:not(.dark) .placeholder\:text-gray-500::placeholder {
   color: #6b7280;
 }
 
-html:not(.dark) .text-gold-600,
-html:not(.dark) .text-amber-500 {
-  color: #92400e;
-}
-
-html:not(.dark) .text-red-500 {
-  color: #dc2626;
-}
-
 .dark .text-gray-400,
 .dark .text-gray-500,
 .dark .text-gray-600,
 .dark .text-gray-700 {
-  color: #d1d5db;
+  color: #cbd5e1;
 }
 
 .font-display {
-  font-family: var(--font-plus-jakarta), sans-serif;
+  font-family: var(--font-plus-jakarta);
+  letter-spacing: -0.015em;
 }
 
 .font-urdu {
-  font-family: var(--font-noto-nastaliq), serif;
+  font-family: var(--font-noto-nastaliq);
+}
+
+/* Thin, quiet scrollbars inside the app shell. */
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

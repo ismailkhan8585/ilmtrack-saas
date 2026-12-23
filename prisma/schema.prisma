@@ -7,9 +7,24 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// ---------------------------------------------------------------------------
+// One institution, many branches (campuses).
+//
+//   OWNER         → head office. Sees and manages every branch.
+//   BRANCH_ADMIN  → runs exactly one branch (User.branchId).
+//   TEACHER       → belongs to one branch.
+//   PARENT        → may have children in different branches.
+//   STUDENT       → belongs to one branch.
+//
+// Every operational record carries both schoolId and branchId so reports can
+// be filtered per branch or consolidated across the whole institution.
+//
+// Money is stored in whole Pakistani rupees (Int) — never floating point.
+// ---------------------------------------------------------------------------
+
 enum UserRole {
-  SUPER_ADMIN
-  SCHOOL_ADMIN
+  OWNER
+  BRANCH_ADMIN
   TEACHER
   PARENT
   STUDENT
@@ -36,40 +51,184 @@ enum AttendanceStatus {
   LATE
 }
 
-enum SchoolPlan {
-  BASIC
-  STANDARD
-  PREMIUM
+enum PaymentMethod {
+  CASH
+  JAZZCASH
+  EASYPAISA
+  BANK
 }
 
+enum EnquiryStatus {
+  NEW
+  CONTACTED
+  TEST_SCHEDULED
+  ADMITTED
+  NOT_INTERESTED
+}
+
+enum PromotionOutcome {
+  PROMOTED
+  DETAINED
+  GRADUATED
+}
+
+enum StaffStatus {
+  ACTIVE
+  ON_LEAVE
+  RESIGNED
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum SalaryStatus {
+  UNPAID
+  PAID
+}
+
+enum EntryType {
+  INCOME
+  EXPENSE
+}
+
+enum EventType {
+  HOLIDAY
+  EVENT
+  EXAM
+  MEETING
+}
+
+enum IssueStatus {
+  ISSUED
+  RETURNED
+  LOST
+}
+
+enum DisciplineType {
+  MERIT
+  INCIDENT
+}
+
+enum CertificateType {
+  LEAVING
+  CHARACTER
+  BONAFIDE
+}
+
+// ===========================================================================
+// Institution
+// ===========================================================================
+
 model School {
-  id        String     @id @default(cuid())
+  id        String   @id @default(cuid())
   name      String
+  tagline   String?
   logo      String?
   address   String?
   phone     String?
   email     String?
-  plan      SchoolPlan @default(BASIC)
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
+  website   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  users         User[]
-  students      Student[]
-  teachers      Teacher[]
-  classes       Class[]
-  subjects      Subject[]
-  fees          Fee[]
-  feeStructures FeeStructure[]
-  attendances   Attendance[]
-  exams         Exam[]
-  results       Result[]
-  timetables    Timetable[]
-  notices       Notice[]
-  academicYears AcademicYear[]
-  auditLogs     AuditLog[]
-
-  @@index([name])
+  branches          Branch[]
+  users             User[]
+  students          Student[]
+  teachers          Teacher[]
+  classes           Class[]
+  subjects          Subject[]
+  fees              Fee[]
+  feeStructures     FeeStructure[]
+  attendances       Attendance[]
+  exams             Exam[]
+  results           Result[]
+  timetables        Timetable[]
+  notices           Notice[]
+  payments          Payment[]
+  auditLogs         AuditLog[]
+  sessions          AcademicSession[]
+  promotions        StudentPromotion[]
+  enquiries         AdmissionEnquiry[]
+  homework          Homework[]
+  disciplineRecords DisciplineRecord[]
+  certificates      Certificate[]
+  concessions       FeeConcession[]
+  staff             Staff[]
+  staffAttendances  StaffAttendance[]
+  leaveRequests     LeaveRequest[]
+  salarySlips       SalarySlip[]
+  financeEntries    FinanceEntry[]
+  events            Event[]
+  books             Book[]
+  bookIssues        BookIssue[]
+  vehicles          Vehicle[]
+  transportRoutes   TransportRoute[]
+  inventoryItems    InventoryItem[]
+  visitors          Visitor[]
 }
+
+model Branch {
+  id             String   @id @default(cuid())
+  name           String
+  code           String
+  city           String?
+  address        String?
+  phone          String?
+  email          String?
+  principalName  String?
+  isActive       Boolean  @default(true)
+  /// Last issued fee receipt number for this campus (see Payment.receiptNumber).
+  receiptSeq     Int      @default(0)
+  /// Last issued certificate serial for this campus (see Certificate.serialNumber).
+  certificateSeq Int      @default(0)
+  schoolId       String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  school            School             @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  users             User[]
+  students          Student[]
+  teachers          Teacher[]
+  classes           Class[]
+  subjects          Subject[]
+  fees              Fee[]
+  feeStructures     FeeStructure[]
+  attendances       Attendance[]
+  exams             Exam[]
+  results           Result[]
+  timetables        Timetable[]
+  notices           Notice[]
+  payments          Payment[]
+  auditLogs         AuditLog[]
+  promotions        StudentPromotion[]
+  enquiries         AdmissionEnquiry[]
+  homework          Homework[]
+  disciplineRecords DisciplineRecord[]
+  certificates      Certificate[]
+  concessions       FeeConcession[]
+  staff             Staff[]
+  staffAttendances  StaffAttendance[]
+  leaveRequests     LeaveRequest[]
+  salarySlips       SalarySlip[]
+  financeEntries    FinanceEntry[]
+  events            Event[]
+  books             Book[]
+  bookIssues        BookIssue[]
+  vehicles          Vehicle[]
+  transportRoutes   TransportRoute[]
+  inventoryItems    InventoryItem[]
+  visitors          Visitor[]
+
+  @@unique([schoolId, code])
+  @@index([schoolId])
+}
+
+// ===========================================================================
+// People
+// ===========================================================================
 
 model User {
   id           String    @id @default(cuid())
@@ -77,100 +236,150 @@ model User {
   email        String    @unique
   password     String
   role         UserRole
+  phone        String?
+  /// Deactivated accounts cannot sign in (staff who left, old parent logins).
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
   schoolId     String?
+  /// null for OWNER (all branches) and for PARENT (children may span branches)
+  branchId     String?
   photo        String?
   failedLogins Int       @default(0)
   lockedUntil  DateTime?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
-  school           School?   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  school           School?        @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  branch           Branch?        @relation(fields: [branchId], references: [id], onDelete: SetNull)
   teacher          Teacher?
-  parentOfStudents Student[] @relation("ParentStudents")
-  studentProfile   Student?  @relation("StudentUser")
+  parentOfStudents Student[]      @relation("ParentStudents")
+  studentProfile   Student?       @relation("StudentUser")
   auditLogs        AuditLog[]
   loginLogs        LoginAttempt[]
+  paymentsTaken    Payment[]      @relation("PaymentCollector")
+  notices          Notice[]       @relation("NoticeAuthor")
+  leavesRequested  LeaveRequest[] @relation("LeaveRequester")
+  leavesReviewed   LeaveRequest[] @relation("LeaveReviewer")
 
   @@index([schoolId])
+  @@index([branchId])
   @@index([role])
-  @@index([email])
 }
 
 model Student {
-  id          String        @id @default(cuid())
-  studentId   String
-  name        String
-  fatherName  String?
-  motherName  String?
-  dob         DateTime?
-  gender      String?
-  cnic        String?
-  phone       String?
-  address     String?
-  photo       String?
-  classId     String?
-  sectionId   String?
-  schoolId    String
-  parentId    String?
-  status      StudentStatus @default(ACTIVE)
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  id               String        @id @default(cuid())
+  studentId        String
+  name             String
+  fatherName       String?
+  motherName       String?
+  dob              DateTime?
+  gender           String?
+  cnic             String?
+  phone            String?
+  address          String?
+  photo            String?
+  bloodGroup       String?
+  religion         String?
+  fatherCnic       String?
+  fatherOccupation String?
+  /// Second number to call in an emergency.
+  emergencyPhone   String?
+  previousSchool   String?
+  /// Allergies, conditions, medication: shown to staff on the profile.
+  medicalNotes     String?
+  transportRouteId String?
+  pickupStop       String?
+  /// Set when the student leaves (status INACTIVE / TRANSFERRED / GRADUATED).
+  leftAt           DateTime?     @db.Date
+  leavingReason    String?
+  classId          String?
+  sectionId        String?
+  schoolId         String
+  branchId         String
+  parentId         String?
+  status           StudentStatus @default(ACTIVE)
+  admissionDate    DateTime      @default(now()) @db.Date
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
 
-  school      School       @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  class       Class?       @relation(fields: [classId], references: [id], onDelete: SetNull)
-  section     Section?     @relation(fields: [sectionId], references: [id], onDelete: SetNull)
-  parent      User?        @relation("ParentStudents", fields: [parentId], references: [id], onDelete: SetNull)
-  user        User?        @relation("StudentUser", fields: [userId], references: [id], onDelete: SetNull)
-  fees        Fee[]
-  attendances Attendance[]
-  results     Result[]
+  school            School             @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  branch            Branch             @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  class             Class?             @relation(fields: [classId], references: [id], onDelete: SetNull)
+  section           Section?           @relation(fields: [sectionId], references: [id], onDelete: SetNull)
+  parent            User?              @relation("ParentStudents", fields: [parentId], references: [id], onDelete: SetNull)
+  user              User?              @relation("StudentUser", fields: [userId], references: [id], onDelete: SetNull)
+  transportRoute    TransportRoute?    @relation(fields: [transportRouteId], references: [id], onDelete: SetNull)
+  fees              Fee[]
+  payments          Payment[]
+  attendances       Attendance[]
+  results           Result[]
+  promotions        StudentPromotion[]
+  disciplineRecords DisciplineRecord[]
+  certificates      Certificate[]
+  concessions       FeeConcession[]
+  leaveRequests     LeaveRequest[]
+  bookIssues        BookIssue[]
 
-  userId      String?      @unique
+  userId String? @unique
 
+  /// Admission numbers are unique across the whole institution so a student
+  /// keeps the same number when transferred between branches.
   @@unique([schoolId, studentId])
   @@index([schoolId])
+  @@index([branchId, status])
   @@index([classId])
   @@index([sectionId])
-  @@index([status])
   @@index([parentId])
-  @@index([userId])
+  @@index([transportRouteId])
 }
 
 model Teacher {
-  id             String   @id @default(cuid())
-  userId         String   @unique
-  qualification  String?
-  subjects       String[]
-  joiningDate    DateTime?
-  salary         Float?
-  schoolId       String
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  qualification String?
+  subjects      String[]
+  /// HR record (designation, salary, attendance, payroll).
+  staffId       String?  @unique
+  schoolId      String
+  branchId      String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
-  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  school     School    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  staff      Staff?      @relation(fields: [staffId], references: [id], onDelete: SetNull)
+  school     School      @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  branch     Branch      @relation(fields: [branchId], references: [id], onDelete: Restrict)
   sections   Section[]
   timetables Timetable[]
+  homework   Homework[]
 
   @@index([schoolId])
+  @@index([branchId])
 }
+
+// ===========================================================================
+// Academics
+// ===========================================================================
 
 model Class {
   id        String   @id @default(cuid())
   name      String
   schoolId  String
+  branchId  String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   school        School         @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  branch        Branch         @relation(fields: [branchId], references: [id], onDelete: Cascade)
   sections      Section[]
   subjects      Subject[]
   students      Student[]
   feeStructures FeeStructure[]
   exams         Exam[]
   timetables    Timetable[]
+  homework      Homework[]
 
-  @@unique([schoolId, name])
+  @@unique([branchId, name])
   @@index([schoolId])
 }
 
@@ -182,9 +391,10 @@ model Section {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  class    Class     @relation(fields: [classId], references: [id], onDelete: Cascade)
-  teacher  Teacher?  @relation(fields: [teacherId], references: [id], onDelete: SetNull)
+  class    Class      @relation(fields: [classId], references: [id], onDelete: Cascade)
+  teacher  Teacher?   @relation(fields: [teacherId], references: [id], onDelete: SetNull)
   students Student[]
+  homework Homework[]
 
   @@unique([classId, name])
   @@index([classId])
@@ -196,56 +406,107 @@ model Subject {
   name      String
   classId   String?
   schoolId  String
+  branchId  String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  school    School     @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  class     Class?     @relation(fields: [classId], references: [id], onDelete: SetNull)
-  results   Result[]
+  school     School      @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  branch     Branch      @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  class      Class?      @relation(fields: [classId], references: [id], onDelete: SetNull)
+  results    Result[]
   timetables Timetable[]
+  homework   Homework[]
 
   @@index([schoolId])
+  @@index([branchId])
   @@index([classId])
 }
 
-model Fee {
-  id          String    @id @default(cuid())
-  studentId   String
-  type        String
-  amount      Float
-  month       Int
-  year        Int
-  status      FeeStatus @default(UNPAID)
-  discount    Float     @default(0)
-  paidAt      DateTime?
-  receiptUrl  String?
-  schoolId    String
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+// ===========================================================================
+// Fees
+// ===========================================================================
 
-  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  school  School  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+/// One bill line: e.g. "Tuition, March 2026" for one student.
+model Fee {
+  id        String    @id @default(cuid())
+  studentId String
+  type      String
+  /// Billed amount in rupees.
+  amount    Int
+  month     Int
+  year      Int
+  status    FeeStatus @default(UNPAID)
+  /// Share of the payment's discount applied to this line, in rupees.
+  discount  Int       @default(0)
+  paidAt    DateTime?
+  paymentId String?
+  schoolId  String
+  branchId  String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  student Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  payment Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  school  School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  branch  Branch   @relation(fields: [branchId], references: [id], onDelete: Restrict)
+
+  /// A student is billed for each fee type at most once a month.
+  @@unique([studentId, type, month, year])
+  @@index([schoolId])
+  @@index([branchId, status])
+  @@index([branchId, year, month])
+  @@index([paymentId])
+}
+
+/// A fee payment at the counter. Settles one or more Fee lines and is what the
+/// printed receipt shows, so a receipt can always be reprinted exactly.
+model Payment {
+  id            String        @id @default(cuid())
+  /// e.g. "GLB-2026-000042" — unique per institution.
+  receiptNumber String        @unique
+  studentId     String
+  /// Sum of the settled fee lines before discount.
+  subtotal      Int
+  discount      Int           @default(0)
+  /// Amount actually received.
+  amount        Int
+  method        PaymentMethod @default(CASH)
+  note          String?
+  paidAt        DateTime      @default(now())
+  collectedById String?
+  schoolId      String
+  branchId      String
+  createdAt     DateTime      @default(now())
+
+  student     Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  collectedBy User?   @relation("PaymentCollector", fields: [collectedById], references: [id], onDelete: SetNull)
+  school      School  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  branch      Branch  @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  fees        Fee[]
 
   @@index([schoolId])
+  @@index([branchId, paidAt])
   @@index([studentId])
-  @@index([month, year])
-  @@index([status])
 }
 
 model FeeStructure {
   id        String   @id @default(cuid())
   classId   String
   type      String
-  amount    Float
+  /// Monthly amount in rupees.
+  amount    Int
   schoolId  String
+  branchId  String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   class  Class  @relation(fields: [classId], references: [id], onDelete: Cascade)
   school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
 
+  @@unique([classId, type])
   @@index([schoolId])
-  @@index([classId])
+  @@index([branchId])
 }
 
 model Attendance {
@@ -255,16 +516,17 @@ model Attendance {
   status    AttendanceStatus
   markedBy  String?
   schoolId  String
+  branchId  String
   createdAt DateTime         @default(now())
   updatedAt DateTime         @updatedAt
 
   student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
   school  School  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  branch  Branch  @relation(fields: [branchId], references: [id], onDelete: Restrict)
 
   @@unique([studentId, date])
   @@index([schoolId])
-  @@index([studentId])
-  @@index([date])
+  @@index([branchId, date])
 }
 
 model Exam {
@@ -273,15 +535,20 @@ model Exam {
   classId   String
   startDate DateTime
   endDate   DateTime
+  sessionId String?
   schoolId  String
+  branchId  String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  class   Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
-  school  School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  session AcademicSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  class   Class            @relation(fields: [classId], references: [id], onDelete: Cascade)
+  school  School           @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  branch  Branch           @relation(fields: [branchId], references: [id], onDelete: Cascade)
   results Result[]
 
   @@index([schoolId])
+  @@index([branchId])
   @@index([classId])
 }
 
@@ -294,6 +561,7 @@ model Result {
   totalMarks    Float
   grade         String?
   schoolId      String
+  branchId      String
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
@@ -301,10 +569,11 @@ model Result {
   exam    Exam    @relation(fields: [examId], references: [id], onDelete: Cascade)
   subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
   school  School  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  branch  Branch  @relation(fields: [branchId], references: [id], onDelete: Restrict)
 
   @@unique([studentId, examId, subjectId])
   @@index([schoolId])
-  @@index([studentId])
+  @@index([branchId])
   @@index([examId])
 }
 
@@ -318,6 +587,7 @@ model Timetable {
   subjectId String
   teacherId String?
   schoolId  String
+  branchId  String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -325,41 +595,39 @@ model Timetable {
   subject Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
   teacher Teacher? @relation(fields: [teacherId], references: [id], onDelete: SetNull)
   school  School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  branch  Branch   @relation(fields: [branchId], references: [id], onDelete: Cascade)
 
+  /// One subject per class per period, and a teacher is never in two places.
+  @@unique([classId, day, period])
+  @@unique([teacherId, day, period])
   @@index([schoolId])
-  @@index([classId])
+  @@index([branchId])
 }
 
+// ===========================================================================
+// Communication & audit
+// ===========================================================================
+
 model Notice {
-  id         String   @id @default(cuid())
+  id         String    @id @default(cuid())
   title      String
   body       String
   imageUrl   String?
   targetRole UserRole?
   schoolId   String
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  /// null = announcement for every branch
+  branchId   String?
+  authorId   String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
 
-  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  school School  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  branch Branch? @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  author User?   @relation("NoticeAuthor", fields: [authorId], references: [id], onDelete: SetNull)
 
   @@index([schoolId])
+  @@index([branchId])
   @@index([createdAt])
-}
-
-model AcademicYear {
-  id        String   @id @default(cuid())
-  name      String
-  startDate DateTime
-  endDate   DateTime
-  isCurrent Boolean  @default(false)
-  schoolId  String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-
-  @@index([schoolId])
-  @@index([isCurrent])
 }
 
 model AuditLog {
@@ -372,13 +640,16 @@ model AuditLog {
   newValue  Json?
   ip        String?
   schoolId  String?
+  branchId  String?
   createdAt DateTime @default(now())
 
   user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   school School? @relation(fields: [schoolId], references: [id], onDelete: SetNull)
+  branch Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
 
   @@index([userId])
   @@index([schoolId])
+  @@index([branchId])
   @@index([createdAt])
 }
 
@@ -396,13 +667,511 @@ model LoginAttempt {
   @@index([createdAt])
 }
 
-model PasswordResetOtp {
-  id        String   @id @default(cuid())
-  email     String
-  otp       String
-  expiresAt DateTime
-  used      Boolean  @default(false)
-  createdAt DateTime @default(now())
+// ===========================================================================
+// Academic year & promotions
+// ===========================================================================
 
-  @@index([email])
+/// An academic year, e.g. "2026-27". Exactly one is marked current.
+model AcademicSession {
+  id        String   @id @default(cuid())
+  name      String
+  startDate DateTime @db.Date
+  endDate   DateTime @db.Date
+  isCurrent Boolean  @default(false)
+  schoolId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  school     School             @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  exams      Exam[]
+  promotions StudentPromotion[]
+
+  @@unique([schoolId, name])
+}
+
+/// Year-end history: where each student moved. Class names are copied as text
+/// so the record stays readable if a class is later renamed or removed.
+model StudentPromotion {
+  id            String           @id @default(cuid())
+  studentId     String
+  sessionId     String?
+  fromClassName String
+  toClassName   String?
+  outcome       PromotionOutcome
+  promotedAt    DateTime         @default(now())
+  schoolId      String
+  branchId      String
+
+  student Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  session AcademicSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  school  School           @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  branch  Branch           @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@index([studentId])
+  @@index([branchId, promotedAt])
+}
+
+// ===========================================================================
+// Admissions & student life
+// ===========================================================================
+
+/// A prospective family: from the website form, a walk-in or a phone call.
+model AdmissionEnquiry {
+  id             String        @id @default(cuid())
+  studentName    String
+  fatherName     String?
+  phone          String
+  email          String?
+  classApplied   String?
+  dob            DateTime?     @db.Date
+  previousSchool String?
+  /// Website, Walk-in, Phone, Referral, Social media…
+  source         String        @default("Walk-in")
+  status         EnquiryStatus @default(NEW)
+  followUpDate   DateTime?     @db.Date
+  notes          String?
+  schoolId       String
+  branchId       String
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@index([branchId, status])
+  @@index([schoolId, createdAt])
+}
+
+/// Daily diary / homework for a class (optionally one section).
+model Homework {
+  id            String   @id @default(cuid())
+  title         String
+  details       String?
+  classId       String
+  sectionId     String?
+  subjectId     String?
+  teacherId     String?
+  assignedOn    DateTime @default(now()) @db.Date
+  dueDate       DateTime @db.Date
+  attachmentUrl String?
+  schoolId      String
+  branchId      String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  class   Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  section Section? @relation(fields: [sectionId], references: [id], onDelete: SetNull)
+  subject Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  teacher Teacher? @relation(fields: [teacherId], references: [id], onDelete: SetNull)
+  school  School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  branch  Branch   @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@index([classId, dueDate])
+  @@index([branchId, assignedOn])
+}
+
+/// Merits and incidents on a student's record.
+model DisciplineRecord {
+  id          String         @id @default(cuid())
+  studentId   String
+  date        DateTime       @db.Date
+  type        DisciplineType
+  title       String
+  details     String?
+  actionTaken String?
+  schoolId    String
+  branchId    String
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  school  School  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  branch  Branch  @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@index([studentId])
+  @@index([branchId, date])
+}
+
+/// Issued certificates (school leaving, character, bonafide), numbered per campus.
+model Certificate {
+  id           String          @id @default(cuid())
+  /// e.g. "GLB-SLC-0007"
+  serialNumber String          @unique
+  studentId    String
+  type         CertificateType
+  issuedAt     DateTime        @default(now()) @db.Date
+  remarks      String?
+  schoolId     String
+  branchId     String
+  createdAt    DateTime        @default(now())
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  school  School  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  branch  Branch  @relation(fields: [branchId], references: [id], onDelete: Restrict)
+
+  @@index([studentId])
+  @@index([branchId, issuedAt])
+}
+
+/// Standing monthly discount (sibling, merit, staff child…). Applied when the
+/// month's bills are generated, so the bill already shows the reduced amount.
+model FeeConcession {
+  id         String    @id @default(cuid())
+  studentId  String
+  feeType    String
+  /// Rupees off each month.
+  amount     Int
+  reason     String
+  validUntil DateTime? @db.Date
+  schoolId   String
+  branchId   String
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  school  School  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  branch  Branch  @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, feeType])
+  @@index([branchId])
+}
+
+// ===========================================================================
+// Staff & HR
+// ===========================================================================
+
+/// Every employee: teachers (linked through Teacher.staffId) and support staff
+/// such as accountants, guards and drivers, who need no login.
+model Staff {
+  id          String      @id @default(cuid())
+  name        String
+  designation String
+  department  String?
+  phone       String?
+  email       String?
+  cnic        String?
+  gender      String?
+  address     String?
+  photo       String?
+  joiningDate DateTime    @default(now()) @db.Date
+  /// Monthly basic salary in rupees.
+  salary      Int         @default(0)
+  bankAccount String?
+  status      StaffStatus @default(ACTIVE)
+  schoolId    String
+  branchId    String
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  school        School            @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  branch        Branch            @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  teacher       Teacher?
+  attendances   StaffAttendance[]
+  salarySlips   SalarySlip[]
+  leaveRequests LeaveRequest[]
+  bookIssues    BookIssue[]
+
+  @@index([schoolId])
+  @@index([branchId, status])
+}
+
+model StaffAttendance {
+  id        String           @id @default(cuid())
+  staffId   String
+  date      DateTime         @db.Date
+  status    AttendanceStatus
+  /// "08:05" — optional time in / out.
+  checkIn   String?
+  checkOut  String?
+  schoolId  String
+  branchId  String
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  staff  Staff  @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Restrict)
+
+  @@unique([staffId, date])
+  @@index([branchId, date])
+}
+
+/// Leave application for a staff member or a student (exactly one is set).
+/// Approving a student's leave marks those school days as LEAVE.
+model LeaveRequest {
+  id            String      @id @default(cuid())
+  staffId       String?
+  studentId     String?
+  fromDate      DateTime    @db.Date
+  toDate        DateTime    @db.Date
+  reason        String
+  status        LeaveStatus @default(PENDING)
+  requestedById String?
+  reviewedById  String?
+  reviewedAt    DateTime?
+  reviewNote    String?
+  schoolId      String
+  branchId      String
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  staff       Staff?   @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  student     Student? @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  requestedBy User?    @relation("LeaveRequester", fields: [requestedById], references: [id], onDelete: SetNull)
+  reviewedBy  User?    @relation("LeaveReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  school      School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  branch      Branch   @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@index([branchId, status])
+  @@index([staffId])
+  @@index([studentId])
+}
+
+/// One month's pay for one employee.
+model SalarySlip {
+  id         String         @id @default(cuid())
+  staffId    String
+  month      Int
+  year       Int
+  basic      Int
+  allowances Int            @default(0)
+  deductions Int            @default(0)
+  netPay     Int
+  status     SalaryStatus   @default(UNPAID)
+  paidAt     DateTime?
+  method     PaymentMethod?
+  note       String?
+  schoolId   String
+  branchId   String
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  staff  Staff  @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Restrict)
+
+  @@unique([staffId, month, year])
+  @@index([branchId, year, month])
+}
+
+// ===========================================================================
+// Accounts (everything except student fees and salaries)
+// ===========================================================================
+
+/// Day-to-day money in and out: utility bills, rent, stationery, repairs,
+/// donations, canteen rent…
+model FinanceEntry {
+  id        String        @id @default(cuid())
+  type      EntryType
+  category  String
+  title     String
+  amount    Int
+  date      DateTime      @db.Date
+  method    PaymentMethod @default(CASH)
+  /// Paid to (expense) or received from (income).
+  party     String?
+  reference String?
+  note      String?
+  schoolId  String
+  branchId  String
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Restrict)
+
+  @@index([branchId, type, date])
+  @@index([schoolId, date])
+}
+
+// ===========================================================================
+// Calendar
+// ===========================================================================
+
+model Event {
+  id          String    @id @default(cuid())
+  title       String
+  description String?
+  type        EventType @default(EVENT)
+  startDate   DateTime  @db.Date
+  endDate     DateTime  @db.Date
+  schoolId    String
+  /// null = every campus
+  branchId    String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  school School  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  branch Branch? @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, startDate])
+  @@index([branchId])
+}
+
+// ===========================================================================
+// Library
+// ===========================================================================
+
+model Book {
+  id        String   @id @default(cuid())
+  title     String
+  author    String?
+  isbn      String?
+  category  String?
+  publisher String?
+  shelf     String?
+  copies    Int      @default(1)
+  /// Copies on the shelf right now (copies minus those issued).
+  available Int      @default(1)
+  schoolId  String
+  branchId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  school School      @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  branch Branch      @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  issues BookIssue[]
+
+  @@index([branchId, title])
+}
+
+/// A book lent to a student or a staff member.
+model BookIssue {
+  id         String      @id @default(cuid())
+  bookId     String
+  studentId  String?
+  staffId    String?
+  issuedAt   DateTime    @default(now()) @db.Date
+  dueDate    DateTime    @db.Date
+  returnedAt DateTime?   @db.Date
+  /// Late fine in rupees, recorded on return.
+  fine       Int         @default(0)
+  status     IssueStatus @default(ISSUED)
+  schoolId   String
+  branchId   String
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+
+  book    Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  student Student? @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  staff   Staff?   @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  school  School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  branch  Branch   @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@index([branchId, status])
+  @@index([bookId])
+}
+
+// ===========================================================================
+// Transport
+// ===========================================================================
+
+model Vehicle {
+  id             String   @id @default(cuid())
+  registrationNo String
+  model          String?
+  capacity       Int?
+  driverName     String?
+  driverPhone    String?
+  driverLicense  String?
+  schoolId       String
+  branchId       String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  school School           @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  branch Branch           @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  routes TransportRoute[]
+
+  @@unique([schoolId, registrationNo])
+  @@index([branchId])
+}
+
+/// A van/bus route. Students on it are billed a "Transport" fee each month.
+model TransportRoute {
+  id          String   @id @default(cuid())
+  name        String
+  /// Stops in order, one per line.
+  stops       String?
+  monthlyFare Int
+  vehicleId   String?
+  schoolId    String
+  branchId    String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  vehicle  Vehicle?  @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  school   School    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  branch   Branch    @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  students Student[]
+
+  @@unique([branchId, name])
+}
+
+// ===========================================================================
+// Front office & stores
+// ===========================================================================
+
+model InventoryItem {
+  id          String   @id @default(cuid())
+  name        String
+  category    String?
+  quantity    Int      @default(0)
+  unit        String   @default("pcs")
+  /// Shown as "low stock" at or below this level.
+  minQuantity Int      @default(0)
+  unitCost    Int?
+  location    String?
+  schoolId    String
+  branchId    String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@index([branchId])
+}
+
+/// Front-desk visitor register.
+model Visitor {
+  id           String    @id @default(cuid())
+  name         String
+  phone        String?
+  cnic         String?
+  purpose      String
+  personToMeet String?
+  checkIn      DateTime  @default(now())
+  checkOut     DateTime?
+  schoolId     String
+  branchId     String
+  createdAt    DateTime  @default(now())
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@index([branchId, checkIn])
+}
+
+// ===========================================================================
+// Product
+// ===========================================================================
+
+/// "Get this for your school" requests from the public demo. Not tied to the
+/// demo school, so the nightly demo reset never deletes them.
+model Lead {
+  id         String   @id @default(cuid())
+  name       String
+  schoolName String
+  phone      String
+  email      String?
+  city       String?
+  campuses   Int?
+  students   Int?
+  message    String?
+  /// Which page or role the visitor was looking at.
+  source     String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
 }

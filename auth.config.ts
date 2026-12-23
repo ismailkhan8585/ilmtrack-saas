@@ -57,6 +57,7 @@ export const authConfig = {
         token.id = user.id;
         token.role = user.role;
         token.schoolId = user.schoolId ?? null;
+        token.branchId = user.branchId ?? null;
         token.photo = user.photo ?? null;
       }
       return token;
@@ -66,6 +67,7 @@ export const authConfig = {
         session.user.id = token.id as string;
         session.user.role = token.role as typeof session.user.role;
         session.user.schoolId = (token.schoolId as string | null) ?? null;
+        session.user.branchId = (token.branchId as string | null) ?? null;
         session.user.photo = (token.photo as string | null) ?? null;
       }
       return session;
