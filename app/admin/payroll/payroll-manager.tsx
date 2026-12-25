@@ -92,29 +92,29 @@ export function PayrollManager({ showBranch }: { showBranch: boolean }) {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="stat-grid grid gap-4 sm:grid-cols-3">
         {[
           { label: "Total payroll", value: totals.net, tone: "text-slate-900 dark:text-white" },
           { label: "Paid", value: totals.paid, tone: "text-emerald-600 dark:text-emerald-300" },
           { label: "Still to pay", value: totals.unpaid, tone: "text-red-600 dark:text-red-300" },
         ].map((s) => (
-          <Card key={s.label} className="p-5">
+          <Card key={s.label} className="p-4 sm:p-5">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{s.label}</p>
-            {loading ? <Skeleton className="mt-2 h-8 w-28" /> : <p className={cn("tabular mt-1.5 font-display text-2xl font-bold", s.tone)}>{formatCurrency(s.value)}</p>}
+            {loading ? <Skeleton className="mt-2 h-8 w-28" /> : <p className={cn("tabular mt-1.5 font-display text-lg font-bold sm:text-2xl", s.tone)}>{formatCurrency(s.value)}</p>}
           </Card>
         ))}
       </div>
 
       <Card className="flex flex-col gap-3 p-4 lg:flex-row lg:items-center">
         <div className="flex gap-2">
-          <select className={cn(selectClassName, "w-32")} value={month} onChange={(e) => setMonth(Number(e.target.value))} aria-label="Month">
+          <select className={cn(selectClassName, "flex-1 sm:w-32 sm:flex-none")} value={month} onChange={(e) => setMonth(Number(e.target.value))} aria-label="Month">
             {MONTH_SHORT.map((m, i) => (
               <option key={m} value={i + 1}>
                 {m}
               </option>
             ))}
           </select>
-          <select className={cn(selectClassName, "w-28")} value={year} onChange={(e) => setYear(Number(e.target.value))} aria-label="Year">
+          <select className={cn(selectClassName, "flex-1 sm:w-28 sm:flex-none")} value={year} onChange={(e) => setYear(Number(e.target.value))} aria-label="Year">
             {years.map((y) => (
               <option key={y}>{y}</option>
             ))}
@@ -125,8 +125,8 @@ export function PayrollManager({ showBranch }: { showBranch: boolean }) {
             <Calculator className="h-4 w-4" /> Generate {data.missing} slip{data.missing === 1 ? "" : "s"}
           </Button>
         )}
-        <div className="flex flex-wrap items-center gap-2 lg:ml-auto">
-          <select className={cn(selectClassName, "w-40")} value={method} onChange={(e) => setMethod(e.target.value)} aria-label="Payment method">
+        <div className="flex items-center gap-2 sm:flex-wrap lg:ml-auto">
+          <select className={cn(selectClassName, "min-w-0 flex-1 sm:w-40 sm:flex-none")} value={method} onChange={(e) => setMethod(e.target.value)} aria-label="Payment method">
             {METHODS.map((m) => (
               <option key={m.value} value={m.value}>
                 {m.label}
@@ -158,7 +158,19 @@ export function PayrollManager({ showBranch }: { showBranch: boolean }) {
           />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            {/* The header row (and its "select all") is hidden on phones. */}
+            {unpaidIds.length > 0 && (
+              <label className="flex items-center gap-3 border-b border-slate-100 bg-slate-50/70 px-4 py-3 text-sm font-medium md:hidden dark:border-slate-800 dark:bg-slate-800/40">
+                <input
+                  type="checkbox"
+                  className="h-5 w-5 accent-brand-600"
+                  checked={unpaidIds.every((id) => selected.has(id))}
+                  onChange={(e) => setSelected(new Set(e.target.checked ? unpaidIds : []))}
+                />
+                Select all unpaid ({unpaidIds.length})
+              </label>
+            )}
+            <table className="card-table w-full text-sm">
               <thead className="border-b border-slate-100 bg-slate-50/70 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/40">
                 <tr>
                   <th className="w-10 px-4 py-3">
@@ -183,12 +195,12 @@ export function PayrollManager({ showBranch }: { showBranch: boolean }) {
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {slips.map((s) => (
                   <tr key={s.id}>
-                    <td className="px-4 py-3">
+                    <td data-label={s.status === "UNPAID" ? "Select to pay" : undefined} data-cell={s.status === "UNPAID" ? undefined : "empty"} className="px-4 py-3 max-md:order-last">
                       {s.status === "UNPAID" && (
                         <input
                           type="checkbox"
                           aria-label={`Select ${s.staff.name}`}
-                          className="h-4 w-4 accent-brand-600"
+                          className="h-4 w-4 accent-brand-600 max-md:h-6 max-md:w-6"
                           checked={selected.has(s.id)}
                           onChange={(e) =>
                             setSelected((cur) => {
@@ -201,23 +213,23 @@ export function PayrollManager({ showBranch }: { showBranch: boolean }) {
                         />
                       )}
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-cell="title" className="px-4 py-3">
                       <p className="font-medium">{s.staff.name}</p>
                       <p className="text-xs text-slate-500">
                         {s.staff.designation}
                         {s.note ? ` · ${s.note}` : ""}
                       </p>
                     </td>
-                    {showBranch && <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{s.branch.name}</td>}
-                    <td className="tabular px-4 py-3 text-right">{formatCurrency(s.basic)}</td>
-                    <td className="tabular px-4 py-3 text-right text-emerald-700 dark:text-emerald-300">{s.allowances ? `+${formatCurrency(s.allowances)}` : "—"}</td>
-                    <td className="tabular px-4 py-3 text-right text-red-600">{s.deductions ? `−${formatCurrency(s.deductions)}` : "—"}</td>
-                    <td className="tabular px-4 py-3 text-right font-semibold">{formatCurrency(s.netPay)}</td>
-                    <td className="px-4 py-3">
+                    {showBranch && <td data-label="Campus" className="px-4 py-3 text-slate-600 dark:text-slate-300">{s.branch.name}</td>}
+                    <td data-label="Basic" className="tabular px-4 py-3 text-right">{formatCurrency(s.basic)}</td>
+                    <td data-label="Allowances" data-cell={s.allowances ? undefined : "empty"} className="tabular px-4 py-3 text-right text-emerald-700 dark:text-emerald-300">{s.allowances ? `+${formatCurrency(s.allowances)}` : "—"}</td>
+                    <td data-label="Deductions" data-cell={s.deductions ? undefined : "empty"} className="tabular px-4 py-3 text-right text-red-600">{s.deductions ? `−${formatCurrency(s.deductions)}` : "—"}</td>
+                    <td data-label="Net pay" className="tabular px-4 py-3 text-right font-semibold">{formatCurrency(s.netPay)}</td>
+                    <td data-label="Status" className="px-4 py-3">
                       <StatusBadge status={s.status} />
                       {s.paidAt && <p className="mt-0.5 text-xs text-slate-500">{formatDate(s.paidAt)}</p>}
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-4 py-3 text-right max-md:order-last max-md:self-end">
                       {s.status === "UNPAID" && (
                         <Button
                           size="sm"

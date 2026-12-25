@@ -37,25 +37,25 @@ export function StatsCard({
   return (
     <div
       className={cn(
-        "group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card-hover dark:border-slate-800 dark:bg-slate-900/80",
+        "group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card-hover dark:border-slate-800 dark:bg-slate-900/80",
         className
       )}
     >
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{title}</p>
-          <p className="tabular mt-2 truncate font-display text-[28px] font-bold leading-none text-slate-900 dark:text-white">
+      <div className="flex flex-1 items-start justify-between gap-4 sm:flex-none">
+        <div className="min-w-0 max-sm:flex max-sm:h-full max-sm:w-full max-sm:flex-col">
+          <p className="text-[13px] font-medium leading-snug text-slate-500 max-sm:pr-8 sm:text-sm dark:text-slate-400">{title}</p>
+          <p className="tabular mt-auto pt-2 font-display text-lg sm:truncate sm:mt-2 sm:pt-0 sm:text-[28px] font-bold leading-none text-slate-900 dark:text-white">
             {value}
           </p>
         </div>
-        <div className={cn("rounded-xl p-2.5 ring-1 ring-inset", tones[tone])}>
-          <Icon className="h-5 w-5" aria-hidden />
+        <div className={cn("rounded-xl p-1.5 ring-1 max-sm:absolute max-sm:right-3 max-sm:top-3 sm:p-2.5 ring-inset", tones[tone])}>
+          <Icon className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />
         </div>
       </div>
       {hint && (
         <p
           className={cn(
-            "mt-3 flex items-center gap-1 text-xs font-medium",
+            "mt-2 flex items-center gap-1 text-[11px] font-medium leading-snug sm:mt-3 sm:text-xs",
             trendUp === undefined
               ? "text-slate-500 dark:text-slate-400"
               : trendUp

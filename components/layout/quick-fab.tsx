@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { CalendarCheck, HandCoins, Megaphone, Plus, UserPlus } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -12,11 +13,16 @@ const actions = [
   { href: "/admin/notices", label: "Post notice", icon: Megaphone },
 ];
 
+/** Laptop shortcut button. Phones and tablets use the bottom tab bar instead. */
 export function QuickFab() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+
+  // These screens have their own save bar in the same corner.
+  if (pathname === "/admin/attendance" || /^\/admin\/students\/(new|[^/]+\/edit)$/.test(pathname)) return null;
 
   return (
-    <div className="fixed bottom-6 right-6 z-40 flex flex-col items-end gap-2.5">
+    <div className="fixed bottom-6 right-6 z-40 hidden flex-col items-end lg:flex gap-2.5">
       {open &&
         actions.map((action, i) => {
           const Icon = action.icon;

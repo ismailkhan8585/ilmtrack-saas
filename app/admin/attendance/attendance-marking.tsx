@@ -119,7 +119,7 @@ export function AttendanceMarking({ classes, students }: { classes: RosterClass[
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-card md:flex-row md:items-end dark:border-slate-800 dark:bg-slate-900/80">
+      <div className="grid grid-cols-2 gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-card max-md:[&>:first-child]:col-span-2 max-md:[&>:last-child]:col-span-2 md:flex md:flex-row md:items-end dark:border-slate-800 dark:bg-slate-900/80">
         <label className="flex flex-col gap-1 text-xs font-semibold text-slate-500">
           Date
           <input type="date" value={date} max={today} onChange={(e) => e.target.value && setDate(e.target.value)} className={field} />
@@ -132,7 +132,7 @@ export function AttendanceMarking({ classes, students }: { classes: RosterClass[
               setClassId(e.target.value);
               setSectionId("");
             }}
-            className={cn(field, "min-w-40")}
+            className={cn(field, "w-full md:min-w-40")}
           >
             <option value="">All classes</option>
             {classes.map((c) => (
@@ -148,7 +148,7 @@ export function AttendanceMarking({ classes, students }: { classes: RosterClass[
             value={sectionId}
             onChange={(e) => setSectionId(e.target.value)}
             disabled={!cls || cls.sections.length === 0}
-            className={cn(field, "min-w-32 disabled:opacity-50")}
+            className={cn(field, "w-full disabled:opacity-50 md:min-w-32")}
           >
             <option value="">All sections</option>
             {cls?.sections.map((s) => (
@@ -166,7 +166,7 @@ export function AttendanceMarking({ classes, students }: { classes: RosterClass[
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {ORDER.map((s) => (
-          <div key={s} className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900/80">
+          <div key={s} className="flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3 dark:border-slate-800 dark:bg-slate-900/80">
             <span className={cn("h-2.5 w-2.5 rounded-full", STATUS_META[s].dot)} />
             <span className="text-sm text-slate-600 dark:text-slate-300">{STATUS_META[s].label}</span>
             <span className="tabular ml-auto font-display text-xl font-bold text-slate-900 dark:text-white">{counts[s]}</span>
@@ -207,7 +207,7 @@ export function AttendanceMarking({ classes, students }: { classes: RosterClass[
             return (
               <li
                 key={student.id}
-                className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-3 dark:border-slate-800 dark:bg-slate-900/80"
+                className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-3 max-[374px]:flex-wrap dark:border-slate-800 dark:bg-slate-900/80"
               >
                 <Avatar className="h-10 w-10">
                   <AvatarImage src={student.photo ?? undefined} />
@@ -217,7 +217,7 @@ export function AttendanceMarking({ classes, students }: { classes: RosterClass[
                   <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{student.name}</p>
                   <p className="font-mono text-xs text-slate-500">{student.studentId}</p>
                 </div>
-                <div className="flex gap-1" role="radiogroup" aria-label={`Attendance for ${student.name}`}>
+                <div className="flex gap-1 max-[374px]:w-full max-[374px]:[&>button]:flex-1" role="radiogroup" aria-label={`Attendance for ${student.name}`}>
                   {ORDER.map((s) => (
                     <button
                       key={s}
@@ -227,7 +227,7 @@ export function AttendanceMarking({ classes, students }: { classes: RosterClass[
                       title={STATUS_META[s].label}
                       onClick={() => setStatuses((prev) => ({ ...prev, [student.id]: s }))}
                       className={cn(
-                        "h-8 min-w-8 rounded-lg px-1.5 text-xs font-bold transition",
+                        "h-10 min-w-9 rounded-lg px-1 text-xs font-bold transition sm:h-8 sm:min-w-8 sm:px-1.5",
                         status === s
                           ? STATUS_META[s].on
                           : "bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700"
@@ -243,7 +243,7 @@ export function AttendanceMarking({ classes, students }: { classes: RosterClass[
         </ul>
       )}
 
-      <div className="sticky bottom-4 z-10 flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white/90 p-3 pl-5 shadow-lg backdrop-blur dark:border-slate-700 dark:bg-slate-900/90">
+      <div className="sticky bottom-[calc(var(--bottom-nav)+0.75rem)] z-10 lg:bottom-4 flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white/90 p-3 pl-5 shadow-lg backdrop-blur dark:border-slate-700 dark:bg-slate-900/90">
         <p className="text-sm text-slate-600 dark:text-slate-300">
           <span className="tabular font-semibold">{roster.length}</span> students · {date === today ? "today" : date}
         </p>

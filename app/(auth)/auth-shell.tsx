@@ -41,16 +41,17 @@ export function AuthShell({ school, children }: { school: PublicSchool; children
         </div>
       </aside>
 
-      <main className="flex flex-1 flex-col">
-        <div className="flex items-center justify-between p-6">
-          <Link href="/" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-900 dark:hover:text-white">
-            <ArrowLeft className="h-4 w-4" /> Back to website
+      <main className="flex min-w-0 flex-1 flex-col">
+        <div className="flex items-center justify-between gap-4 px-5 py-4 sm:p-6">
+          <Link href="/" className="inline-flex shrink-0 items-center gap-1.5 py-2 text-sm font-medium text-slate-500 hover:text-slate-900 dark:hover:text-white">
+            <ArrowLeft className="h-4 w-4" /> <span className="sm:hidden">Website</span>
+            <span className="hidden sm:inline">Back to website</span>
           </Link>
-          <div className="lg:hidden">
+          <div className="min-w-0 lg:hidden">
             <Logo name={school.name} />
           </div>
         </div>
-        <div className="flex flex-1 items-center justify-center px-6 pb-16">
+        <div className="flex flex-1 items-center justify-center px-5 pb-12 max-sm:items-start sm:px-6 sm:pb-16">
           <div className="w-full max-w-sm">{children}</div>
         </div>
       </main>

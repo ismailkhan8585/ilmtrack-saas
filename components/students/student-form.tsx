@@ -327,7 +327,7 @@ export function StudentForm({
         </Section>
       )}
 
-      <div className="sticky bottom-4 z-10 flex flex-wrap justify-end gap-3 rounded-2xl border border-slate-200 bg-white/90 p-3 shadow-lg backdrop-blur dark:border-slate-700 dark:bg-slate-900/90">
+      <div className="sticky bottom-[calc(var(--bottom-nav)+0.75rem)] z-10 flex justify-end gap-3 max-sm:[&>button]:flex-1 lg:bottom-4 rounded-2xl border border-slate-200 bg-white/90 p-3 shadow-lg backdrop-blur dark:border-slate-700 dark:bg-slate-900/90">
         <Button type="button" variant="secondary" onClick={() => router.back()}>
           Cancel
         </Button>

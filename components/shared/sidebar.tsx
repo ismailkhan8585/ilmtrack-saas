@@ -245,8 +245,8 @@ export function Sidebar({
       )}
       <div
         className={cn(
-          "fixed inset-y-0 left-0 z-50 transition-transform duration-300 lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:translate-x-0",
-          mobileOpen ? "translate-x-0" : "-translate-x-full"
+          "fixed inset-y-0 left-0 z-50 transition-[transform,visibility] duration-300 lg:visible lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:translate-x-0",
+          mobileOpen ? "visible translate-x-0" : "invisible -translate-x-full"
         )}
       >
         <aside
@@ -294,7 +294,7 @@ export function Sidebar({
                           title={collapsed ? item.label : undefined}
                           aria-current={active ? "page" : undefined}
                           className={cn(
-                            "group relative flex items-center gap-3 rounded-xl px-3 py-2 text-[13.5px] font-medium transition-all duration-150",
+                            "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] lg:py-2 font-medium transition-all duration-150",
                             active
                               ? "bg-white/[0.09] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]"
                               : "text-white/65 hover:bg-white/[0.05] hover:text-white",

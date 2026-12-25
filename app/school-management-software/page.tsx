@@ -118,7 +118,7 @@ export default function SchoolManagementSoftwarePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd()).replace(/</g, "\\u003c") }} />
 
       <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/85 backdrop-blur dark:border-slate-800 dark:bg-slate-950/85">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-6">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
           <Logo name={VENDOR.brand} subtitle="School management software" href={VENDOR.productPath} />
           <nav className="flex items-center gap-2">
             <a href={`tel:${VENDOR.phone}`} className="hidden text-sm font-semibold text-slate-600 hover:text-brand-700 md:inline dark:text-slate-300">
@@ -136,18 +136,18 @@ export default function SchoolManagementSoftwarePage() {
         {/* Hero */}
         <section className="hero-mesh relative overflow-hidden text-white">
           <div className="bg-dots-dark pointer-events-none absolute inset-0 opacity-40" />
-          <div className="relative mx-auto max-w-5xl px-6 py-24 text-center sm:py-28">
+          <div className="relative mx-auto max-w-5xl px-5 pb-24 pt-14 text-center sm:px-6 sm:py-28">
             <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-gold-200 ring-1 ring-inset ring-white/15">
               For schools in {VENDOR.country}
             </p>
-            <h1 className="mt-6 font-display text-4xl font-bold leading-tight sm:text-6xl">
+            <h1 className="mt-6 font-display text-[2rem] font-bold leading-tight sm:text-6xl">
               School management software that <span className="text-gradient-gold">runs your whole school</span>
             </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-white/75">
+            <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed sm:mt-6 sm:text-lg sm:leading-relaxed text-white/75">
               Admissions, fees, attendance, exams and report cards, staff and payroll, accounts and a portal for every parent, all in one
               place and for every campus.
             </p>
-            <div className="mt-10 flex flex-wrap justify-center gap-3">
+            <div className="mt-8 flex flex-wrap justify-center gap-3 max-sm:[&>a]:w-full sm:mt-10">
               <Button size="lg" variant="gold" asChild>
                 <Link href="/login">
                   Try the free live demo <ArrowRight className="h-4 w-4" />
@@ -177,7 +177,7 @@ export default function SchoolManagementSoftwarePage() {
         </section>
 
         {/* Modules */}
-        <section id="features" className="mx-auto max-w-7xl px-6 py-24">
+        <section id="features" className="mx-auto max-w-7xl px-5 py-16 sm:px-6 sm:py-24">
           <p className="text-center text-sm font-semibold uppercase tracking-[0.18em] text-gold-600">Everything in one system</p>
           <h2 className="mx-auto mt-3 max-w-3xl text-center font-display text-3xl font-bold text-slate-900 sm:text-4xl dark:text-white">
             Every module a school needs, from admission to report card
@@ -199,7 +199,7 @@ export default function SchoolManagementSoftwarePage() {
         </section>
 
         {/* Who it's for + demo */}
-        <section className="bg-slate-50 py-24 dark:bg-slate-900/40">
+        <section className="bg-slate-50 py-16 sm:py-24 dark:bg-slate-900/40">
           <div className="mx-auto grid max-w-6xl gap-12 px-6 lg:grid-cols-2 lg:items-center">
             <div>
               <p className="text-sm font-semibold uppercase tracking-[0.18em] text-gold-600">Who it&apos;s for</p>
@@ -227,7 +227,7 @@ export default function SchoolManagementSoftwarePage() {
         </section>
 
         {/* FAQ: plain <details> so the answers are in the page for search engines. */}
-        <section id="faq" className="mx-auto max-w-3xl px-6 py-24">
+        <section id="faq" className="mx-auto max-w-3xl px-5 py-16 sm:px-6 sm:py-24">
           <p className="text-center text-sm font-semibold uppercase tracking-[0.18em] text-gold-600">FAQ</p>
           <h2 className="mt-3 text-center font-display text-3xl font-bold text-slate-900 dark:text-white">Questions schools ask us</h2>
           <div className="mt-12 space-y-3">
@@ -245,7 +245,7 @@ export default function SchoolManagementSoftwarePage() {
 
         {/* Contact */}
         <section id="contact" className="px-6 pb-24">
-          <div className="hero-mesh relative mx-auto max-w-5xl overflow-hidden rounded-3xl px-8 py-14 text-center text-white sm:px-14">
+          <div className="hero-mesh relative mx-auto max-w-5xl overflow-hidden rounded-3xl px-5 py-12 text-center text-white sm:px-14">
             <h2 className="font-display text-3xl font-bold sm:text-4xl">Get {VENDOR.brand} for your school</h2>
             <p className="mx-auto mt-4 max-w-xl text-white/75">
               Tell us about your school and we&apos;ll set up your own portal with your campuses, classes and fee structure, and train your staff.

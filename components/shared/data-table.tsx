@@ -61,7 +61,7 @@ export function DataTable<TData, TValue>({
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white text-slate-900 shadow-card dark:border-slate-800 dark:bg-slate-900/80 dark:text-white">
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="card-table w-full text-sm">
           <thead className="border-b border-slate-100 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-800/40">
             {table.getHeaderGroups().map((hg) => (
               <tr key={hg.id}>
@@ -96,18 +96,26 @@ export function DataTable<TData, TValue>({
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
             {table.getRowModel().rows.length === 0 ? (
               <tr>
-                <td colSpan={columns.length} className="px-6 py-14 text-center text-slate-500">
+                <td colSpan={columns.length} data-cell="full" className="px-6 py-14 text-center text-slate-500">
                   No records match your filters
                 </td>
               </tr>
             ) : (
               table.getRowModel().rows.map((row) => (
                 <tr key={row.id} className="group transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
-                  {row.getVisibleCells().map((cell) => (
-                    <td key={cell.id} className="px-5 py-3">
+                  {row.getVisibleCells().map((cell, i) => {
+                    const header = cell.column.columnDef.header;
+                    return (
+                    <td
+                      key={cell.id}
+                      data-label={i > 0 && typeof header === "string" && header ? header : undefined}
+                      data-cell={i === 0 ? "title" : cell.column.id === "actions" ? "actions" : undefined}
+                      className="px-5 py-3"
+                    >
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </td>
-                  ))}
+                    );
+                  })}
                 </tr>
               ))
             )}
@@ -116,7 +124,7 @@ export function DataTable<TData, TValue>({
       </div>
 
       {pageCount > 1 && (
-        <div className="flex items-center justify-between gap-3 border-t border-slate-100 px-5 py-3 text-sm dark:border-slate-800">
+        <div className="flex items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-sm sm:px-5 dark:border-slate-800">
           <p className="tabular text-slate-500">
             {from}–{to} of {total}
           </p>
@@ -155,7 +163,7 @@ function PageButton({
       disabled={disabled}
       aria-label={label}
       className={cn(
-        "rounded-lg border border-slate-200 p-1.5 text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800",
+        "rounded-lg border border-slate-200 p-2.5 text-slate-600 sm:p-1.5 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800",
         disabled && "pointer-events-none opacity-40"
       )}
     >

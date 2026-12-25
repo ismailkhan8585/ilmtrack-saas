@@ -132,7 +132,7 @@ export function TimetableManager({
         ))}
       </div>
 
-      <div className="grid items-start gap-6 xl:grid-cols-4">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-4">
         <Card className="xl:sticky xl:top-24">
           <CardHeader>
             <CardTitle>Add a period</CardTitle>

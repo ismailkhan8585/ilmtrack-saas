@@ -36,7 +36,7 @@ export function LandingNav({ schoolName, tagline, demo = false }: { schoolName: 
       )}
     >
       {demo && <DemoBanner source="website" />}
-      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-6 px-6 py-3">
+      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:gap-6 sm:px-6 max-lg:h-16">
         <Logo light name={schoolName} subtitle={tagline ?? undefined} />
         <nav className="hidden items-center gap-7 lg:flex" aria-label="Main">
           {LINKS.map((l) => (
@@ -55,12 +55,12 @@ export function LandingNav({ schoolName, tagline, demo = false }: { schoolName: 
             <a href="#admissions">Apply for admission</a>
           </Button>
         </div>
-        <button type="button" className="rounded-lg p-2 text-white lg:hidden" onClick={() => setOpen(!open)} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open}>
+        <button type="button" className="shrink-0 rounded-lg p-2 text-white lg:hidden" onClick={() => setOpen(!open)} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open}>
           {open ? <X /> : <Menu />}
         </button>
       </div>
       {open && (
-        <nav className="border-t border-white/10 px-6 pb-6 pt-2 lg:hidden" aria-label="Mobile">
+        <nav className="max-h-[calc(100dvh-8rem)] overflow-y-auto border-t border-white/10 px-4 pb-6 pt-2 sm:px-6 lg:hidden" aria-label="Mobile">
           <ul className="flex flex-col">
             {LINKS.map((l) => (
               <li key={l.href}>

@@ -91,7 +91,7 @@ export function StaffAttendance() {
             </span>
           ))}
         </div>
-        <div className="flex gap-2 sm:ml-auto">
+        <div className="flex gap-2 max-sm:[&>button]:flex-1 sm:ml-auto">
           <Button variant="outline" onClick={() => staff.forEach((s) => set(s.id, { status: "PRESENT" }))} disabled={!staff.length}>
             <CheckCheck className="h-4 w-4" /> All present
           </Button>
@@ -112,7 +112,7 @@ export function StaffAttendance() {
           <EmptyState icon={IdCard} title="No staff at this campus" description="Add teachers or support staff first." />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="card-table w-full text-sm">
               <thead className="border-b border-slate-100 bg-slate-50/70 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/40">
                 <tr>
                   <th className="px-4 py-3">Staff member</th>
@@ -124,30 +124,30 @@ export function StaffAttendance() {
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {staff.map((s) => (
                   <tr key={s.id}>
-                    <td className="px-4 py-3">
+                    <td data-cell="title" className="px-4 py-3">
                       <p className="font-medium">{s.name}</p>
                       <p className="text-xs text-slate-500">{[s.designation, s.department].filter(Boolean).join(" · ")}</p>
                     </td>
-                    <td className="px-4 py-3">
-                      <div className="inline-flex rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+                    <td data-cell="full" className="px-4 py-3">
+                      <div className="inline-flex rounded-xl max-md:flex bg-slate-100 p-1 dark:bg-slate-800">
                         {STATUSES.map((st) => (
                           <button
                             key={st.value}
                             type="button"
                             data-on={marks[s.id]?.status === st.value}
                             onClick={() => set(s.id, { status: st.value })}
-                            className={cn("rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 transition dark:text-slate-300", st.className)}
+                            className={cn("rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 max-md:flex-1 max-md:px-1 max-md:py-2.5 transition dark:text-slate-300", st.className)}
                           >
                             {st.label}
                           </button>
                         ))}
                       </div>
                     </td>
-                    <td className="px-4 py-3">
-                      <Input type="time" className="h-9 w-32" value={marks[s.id]?.checkIn ?? ""} onChange={(e) => set(s.id, { checkIn: e.target.value })} />
+                    <td data-label="Time in" className="px-4 py-3">
+                      <Input type="time" aria-label={`Time in for ${s.name}`} className="h-10 sm:h-9 sm:w-32" value={marks[s.id]?.checkIn ?? ""} onChange={(e) => set(s.id, { checkIn: e.target.value })} />
                     </td>
-                    <td className="px-4 py-3">
-                      <Input type="time" className="h-9 w-32" value={marks[s.id]?.checkOut ?? ""} onChange={(e) => set(s.id, { checkOut: e.target.value })} />
+                    <td data-label="Time out" className="px-4 py-3">
+                      <Input type="time" aria-label={`Time out for ${s.name}`} className="h-10 sm:h-9 sm:w-32" value={marks[s.id]?.checkOut ?? ""} onChange={(e) => set(s.id, { checkOut: e.target.value })} />
                     </td>
                   </tr>
                 ))}

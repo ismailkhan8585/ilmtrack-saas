@@ -146,3 +146,137 @@ html:not(.dark) .placeholder\:text-gray-500::placeholder {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Phones and tablets
+   --------------------------------------------------------------------------- */
+:root {
+  --card-pad: 1.5rem;
+  /* Height taken by the portal's bottom tab bar (zero on laptops). */
+  --bottom-nav: 0px;
+}
+
+@media (max-width: 1023px) {
+  :root {
+    --bottom-nav: calc(4rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 639px) {
+  :root {
+    --card-pad: 1rem;
+  }
+
+  /* iOS zooms the page when a focused field's text is smaller than 16px. */
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  /* Number tiles: two per row; an odd last one takes the full row. */
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .stat-grid > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+}
+
+@media (max-width: 767px) {
+  /* Tables become a list of cards. Each <td> carries its column name in
+     data-label; data-cell="title" heads the card, "actions" and "full" span
+     it, and "empty" hides a cell that has nothing to show. */
+  .card-table,
+  .card-table tbody {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  .card-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .card-table tbody > tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem 1rem;
+    padding: 0.875rem 1rem;
+  }
+  .card-table tbody > tr > td {
+    display: block;
+    width: auto;
+    max-width: none;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .card-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.125rem;
+    font-family: var(--font-inter);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: #64748b;
+  }
+  .dark .card-table td[data-label]::before {
+    color: #94a3b8;
+  }
+  .card-table tbody > tr > td[data-cell="title"],
+  .card-table tbody > tr > td[data-cell="actions"],
+  .card-table tbody > tr > td[data-cell="full"] {
+    grid-column: 1 / -1;
+  }
+  .card-table tbody > tr > td[data-cell="title"] {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  .card-table tbody > tr > td[data-cell="actions"] > div {
+    justify-content: flex-start;
+  }
+  .card-table tbody > tr > td[data-cell="empty"],
+  .card-table tbody > tr > td:empty {
+    display: none;
+  }
+}
+
+/* Large phones on their side: room for three facts per row. */
+@media (min-width: 640px) and (max-width: 767px) {
+  .card-table tbody > tr {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Tablets and small laptops: tighter cells so every column stays in view. */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .card-table {
+    min-width: 0;
+    font-size: 0.8125rem;
+  }
+  .card-table th,
+  .card-table td {
+    padding-inline: 0.5rem;
+  }
+  .card-table th {
+    white-space: normal;
+    font-size: 0.6875rem;
+    letter-spacing: 0;
+  }
+  .card-table th:first-child,
+  .card-table td:first-child {
+    padding-left: 1rem;
+  }
+  .card-table th:last-child,
+  .card-table td:last-child {
+    padding-right: 1rem;
+  }
+}
+

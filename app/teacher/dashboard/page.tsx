@@ -71,7 +71,7 @@ export default async function TeacherDashboardPage() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="stat-grid grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatsCard title="My students" value={studentCount} icon={Users} tone="brand" hint="In sections you lead" />
         <StatsCard title="Sections" value={teacher.sections.length} icon={BookOpen} tone="violet" hint="As class teacher" />
         <StatsCard title="Periods today" value={todaySlots.length} icon={CalendarClock} tone="gold" />

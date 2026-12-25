@@ -123,7 +123,7 @@ export function StudentProfileTabs({
                 {details.medicalNotes}
               </div>
             )}
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="stat-grid grid gap-4 sm:grid-cols-3">
               <Tile label="Attendance (last 60 days)" value={attendanceRate === null ? "—" : `${attendanceRate}%`} tone="emerald" />
               <Tile label="Fees due" value={formatCurrency(due)} sub={`${unpaid.length} unpaid`} tone={due > 0 ? "rose" : "emerald"} />
               <Tile label="Exam records" value={String(byExam.size)} sub={`${results.length} subject marks`} tone="brand" />
@@ -175,17 +175,17 @@ export function StudentProfileTabs({
           (fees.length === 0 ? (
             <Empty text="No fee records yet." />
           ) : (
-            <Table head={["Fee", "Period", "Amount", "Status", "Paid on", "Receipt"]}>
+            <Table cards head={["Fee", "Period", "Amount", "Status", "Paid on", "Receipt"]}>
               {fees.map((f) => (
                 <tr key={f.id}>
-                  <td className="py-3 font-medium">{f.type}</td>
-                  <td>{formatPeriod(f.month, f.year)}</td>
-                  <td className="tabular">{formatCurrency(f.amount)}</td>
-                  <td>
+                  <td data-label="Fee" className="py-3 font-medium">{f.type}</td>
+                  <td data-label="Period">{formatPeriod(f.month, f.year)}</td>
+                  <td data-label="Amount" className="tabular">{formatCurrency(f.amount)}</td>
+                  <td data-label="Status">
                     <StatusBadge status={f.status} />
                   </td>
-                  <td className="text-slate-500">{f.paidAt ? formatDate(f.paidAt) : "—"}</td>
-                  <td>
+                  <td data-label="Paid on" data-cell={f.paidAt ? undefined : "empty"} className="text-slate-500">{f.paidAt ? formatDate(f.paidAt) : "—"}</td>
+                  <td data-label="Receipt" data-cell={f.payment ? undefined : "empty"}>
                     {f.payment ? (
                       <a
                         href={`/api/fees/receipt?paymentId=${f.payment.id}`}
@@ -227,7 +227,7 @@ export function StudentProfileTabs({
                   </li>
                 ))}
               </ul>
-              <p className="mt-2 text-xs text-slate-400">Oldest on the left, most recent on the right. Hover a day for its date.</p>
+              <p className="mt-2 text-xs text-slate-400">Oldest on the left, most recent on the right. Hover over a day (or press and hold) for its date.</p>
             </div>
           ))}
 
@@ -307,10 +307,11 @@ function Detail({ label, value }: { label: string; value: string | null }) {
   );
 }
 
-function Table({ head, children }: { head: string[]; children: React.ReactNode }) {
+/** `cards`: on phones, show each row as a card (cells need data-label). */
+function Table({ head, children, cards }: { head: string[]; children: React.ReactNode; cards?: boolean }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
+    <div className={cn("overflow-x-auto", cards && "max-sm:-mx-4")}>
+      <table className={cn("w-full text-sm", cards && "card-table")}>
         <thead>
           <tr className="border-b border-slate-100 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:border-slate-800">
             {head.map((h) => (

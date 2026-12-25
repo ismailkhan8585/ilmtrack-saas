@@ -111,7 +111,7 @@ function Cell({ field, row }: { field: Field; row: Row }) {
     content = opt?.tone ? <Pill tone={opt.tone}>{opt.label}</Pill> : opt?.label ?? String(value);
   } else if (field.type === "date") {
     const overdue = field.name === "dueDate" && row.status === "ISSUED" && String(value).slice(0, 10) < toDateInputValue();
-    content = <span className={cn("whitespace-nowrap", overdue && "font-semibold text-red-600")}>{formatDate(String(value))}</span>;
+    content = <span className={cn("xl:whitespace-nowrap", overdue && "font-semibold text-red-600")}>{formatDate(String(value))}</span>;
   } else if (field.type === "datetime") {
     content = (
       <span className="whitespace-nowrap">
@@ -141,6 +141,12 @@ function Cell({ field, row }: { field: Field; row: Row }) {
       {sub !== undefined && sub !== null && sub !== "" && <div className="truncate text-xs text-slate-500">{String(sub)}</div>}
     </>
   );
+}
+
+/** True when a list cell has nothing to show, so phones can skip it. */
+function isBlank(row: Row, name: string) {
+  const v = row[name];
+  return v === null || v === undefined || v === "";
 }
 
 export function RecordsManager({
@@ -298,14 +304,14 @@ export function RecordsManager({
   return (
     <div className="space-y-6">
       {config.stats && config.stats.length > 0 && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="stat-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {config.stats.map((s, i) => (
-            <Card key={s.label} className="p-5">
+            <Card key={s.label} className="p-4 sm:p-5">
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{s.label}</p>
               {loading && !payload ? (
                 <Skeleton className="mt-2 h-8 w-24" />
               ) : (
-                <p className={cn("tabular mt-1.5 font-display text-2xl font-bold", STAT_ACCENT[s.tone ?? "slate"])}>
+                <p className={cn("tabular mt-1.5 font-display text-lg font-bold sm:text-2xl", STAT_ACCENT[s.tone ?? "slate"])}>
                   {s.money ? formatCurrency(payload?.stats[i] ?? 0) : (payload?.stats[i] ?? 0).toLocaleString("en-PK")}
                 </p>
               )}
@@ -369,7 +375,7 @@ export function RecordsManager({
           />
         ) : (
           <div className={cn("overflow-x-auto transition-opacity", loading && "opacity-60")}>
-            <table className="w-full text-sm">
+            <table className="card-table w-full text-sm">
               <thead className="border-b border-slate-100 bg-slate-50/70 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/40">
                 <tr>
                   {listFields.map((f) => (
@@ -389,25 +395,33 @@ export function RecordsManager({
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {payload.rows.map((row) => (
                   <tr key={row.id} className="align-top hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
-                    {listFields.map((f) => (
-                      <td key={f.name} className={cn("max-w-xs px-4 py-3", (f.type === "money" || f.type === "number") && "text-right")}>
+                    {listFields.map((f, i) => (
+                      <td
+                        key={f.name}
+                        data-label={i === 0 ? undefined : f.label}
+                        data-cell={i === 0 ? "title" : isBlank(row, f.name) ? "empty" : f.type === "textarea" ? "full" : undefined}
+                        className={cn("max-w-xs px-4 py-3", (f.type === "money" || f.type === "number") && "text-right")}>
                         <Cell field={f} row={row} />
                       </td>
                     ))}
                     {config.columns?.map((c) => {
                       const v = get(row, c.path);
                       return (
-                        <td key={c.path} className={cn("px-4 py-3", c.format === "number" && "tabular text-right")}>
+                        <td
+                          key={c.path}
+                          data-label={c.label}
+                          data-cell={v === null || v === undefined || v === "" ? "empty" : undefined}
+                          className={cn("px-4 py-3", c.format === "number" && "tabular text-right")}>
                           {v === null || v === undefined || v === "" ? <span className="text-slate-400">—</span> : String(v)}
                         </td>
                       );
                     })}
                     {showBranch && config.scope === "branch" && (
-                      <td className="whitespace-nowrap px-4 py-3 text-slate-600 dark:text-slate-300">{String(get(row, "branch.name") ?? "")}</td>
+                      <td data-label="Campus" className="whitespace-nowrap px-4 py-3 text-slate-600 dark:text-slate-300">{String(get(row, "branch.name") ?? "")}</td>
                     )}
                     {hasRowControls && (
-                      <td className="px-4 py-2.5">
-                        <div className="flex flex-wrap items-center justify-end gap-1.5">
+                      <td data-cell="actions" className="px-4 py-2.5">
+                        <div className="flex flex-wrap items-center justify-end gap-1.5 max-sm:[&>a]:h-9 max-sm:[&>button]:h-9 md:max-xl:[&>button]:px-2">
                           {canWrite &&
                             config.actions
                               ?.filter((a) => matches(row, a.when))
@@ -490,7 +504,7 @@ export function RecordsManager({
       </Card>
 
       <Dialog open={editing !== null} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
               {editing === "new" ? `Add ${config.singular}` : `Edit ${config.singular}`}

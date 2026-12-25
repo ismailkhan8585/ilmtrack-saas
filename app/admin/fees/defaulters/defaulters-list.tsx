@@ -85,7 +85,7 @@ export function DefaultersList({ showBranch }: { showBranch: boolean }) {
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="stat-grid grid gap-4 sm:grid-cols-3">
         <Summary label="Total outstanding" value={formatCurrency(totalDue)} tone="text-rose-600 dark:text-rose-400" />
         <Summary label="Students with dues" value={String(filtered.length)} />
         <Summary label="Overdue 3+ months" value={String(longOverdue)} tone={longOverdue ? "text-amber-600 dark:text-amber-400" : undefined} />

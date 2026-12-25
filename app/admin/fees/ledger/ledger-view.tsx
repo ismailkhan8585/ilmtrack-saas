@@ -79,7 +79,7 @@ export function LedgerView({ showBranch }: { showBranch: boolean }) {
             type="button"
             onClick={() => setStatus(f.value)}
             className={cn(
-              "rounded-lg px-3.5 py-1.5 text-xs font-semibold transition",
+              "rounded-lg px-3.5 py-2 text-xs sm:py-1.5 font-semibold transition",
               status === f.value
                 ? "bg-brand-500 text-white dark:bg-brand-300 dark:text-brand-950"
                 : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
@@ -103,7 +103,7 @@ export function LedgerView({ showBranch }: { showBranch: boolean }) {
       ) : (
         <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-card dark:border-slate-800 dark:bg-slate-900/80">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="card-table w-full text-sm">
               <thead className="border-b border-slate-100 bg-slate-50/70 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/40">
                 <tr>
                   <th className="px-5 py-3">Student</th>
@@ -119,7 +119,7 @@ export function LedgerView({ showBranch }: { showBranch: boolean }) {
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {ledger.map((e) => (
                   <tr key={e.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
-                    <td className="px-5 py-3">
+                    <td data-cell="title" className="px-5 py-3">
                       <Link href={`/admin/students/${e.studentId}`} className="font-medium text-slate-900 hover:text-brand-600 dark:text-white">
                         {e.student.name}
                       </Link>
@@ -128,15 +128,15 @@ export function LedgerView({ showBranch }: { showBranch: boolean }) {
                         {e.student.class ? ` · ${e.student.class.name}` : ""}
                       </p>
                     </td>
-                    {showBranch && <td className="px-5 py-3 text-slate-600 dark:text-slate-300">{e.student.branch.name}</td>}
-                    <td className="px-5 py-3">{e.type}</td>
-                    <td className="px-5 py-3 text-slate-600 dark:text-slate-300">{formatPeriod(e.month, e.year)}</td>
-                    <td className="tabular px-5 py-3 text-right font-medium">{formatCurrency(e.amount)}</td>
-                    <td className="px-5 py-3">
+                    {showBranch && <td data-label="Campus" className="px-5 py-3 text-slate-600 dark:text-slate-300">{e.student.branch.name}</td>}
+                    <td data-label="Fee" className="px-5 py-3">{e.type}</td>
+                    <td data-label="Period" className="px-5 py-3 text-slate-600 dark:text-slate-300">{formatPeriod(e.month, e.year)}</td>
+                    <td data-label="Amount" className="tabular px-5 py-3 text-right font-medium">{formatCurrency(e.amount)}</td>
+                    <td data-label="Status" className="px-5 py-3">
                       <StatusBadge status={e.status} />
                     </td>
-                    <td className="px-5 py-3 text-slate-500">{e.paidAt ? formatDate(e.paidAt) : "—"}</td>
-                    <td className="px-5 py-3">
+                    <td data-label="Paid on" data-cell={e.paidAt ? undefined : "empty"} className="px-5 py-3 text-slate-500">{e.paidAt ? formatDate(e.paidAt) : "—"}</td>
+                    <td data-label="Receipt" data-cell={e.payment ? undefined : "empty"} className="px-5 py-3">
                       {e.payment ? (
                         <a
                           href={`/api/fees/receipt?paymentId=${e.payment.id}`}

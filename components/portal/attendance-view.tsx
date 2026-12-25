@@ -28,7 +28,7 @@ export function AttendanceView({ data }: { data: Data }) {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="stat-grid grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatsCard title="Attendance rate" value={data.rate === null ? "—" : `${data.rate}%`} icon={CalendarCheck} tone="emerald" hint="Last 90 days" />
         <StatsCard title="Days present" value={data.counts.present} icon={CalendarCheck} tone="brand" hint={`of ${data.total} school days`} />
         <StatsCard title="Late arrivals" value={data.counts.late} icon={Clock} tone="gold" />

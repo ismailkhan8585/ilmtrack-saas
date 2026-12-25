@@ -31,7 +31,7 @@ export default async function FinanceReportPage() {
         <DataFetchError message={error ?? "Failed to load report"} />
       ) : (
         <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="stat-grid grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatsCard title="Income, 12 months" value={formatCurrency(report.totals.income)} icon={ArrowUpRight} tone="emerald" hint="Fee payments + other income" />
             <StatsCard title="Spending, 12 months" value={formatCurrency(report.totals.outgoing)} icon={ArrowDownRight} tone="rose" hint={`incl. ${formatCurrency(report.totals.salaries)} salaries`} />
             <StatsCard
@@ -50,14 +50,14 @@ export default async function FinanceReportPage() {
             />
           </div>
 
-          <div className="grid gap-6 xl:grid-cols-3">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-3">
             <Card className="overflow-hidden p-0 xl:col-span-2">
-              <CardHeader className="px-6 pt-6">
+              <CardHeader className="px-4 pt-4 sm:px-6 sm:pt-6">
                 <CardTitle>Monthly statement</CardTitle>
                 <CardDescription>Cash basis: counted in the month the money moved.</CardDescription>
               </CardHeader>
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="card-table w-full text-sm [&_td]:xl:max-2xl:px-4 [&_th]:xl:max-2xl:px-4">
                   <thead className="border-y border-slate-100 bg-slate-50/70 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/40">
                     <tr>
                       <th className="px-5 py-3 text-left">Month</th>
@@ -71,12 +71,12 @@ export default async function FinanceReportPage() {
                   <tbody className="tabular divide-y divide-slate-100 dark:divide-slate-800">
                     {[...report.months].reverse().map((m) => (
                       <tr key={m.label}>
-                        <td className="px-5 py-2.5 font-medium">{m.label}</td>
-                        <td className="px-5 py-2.5 text-right">{money(m.fees)}</td>
-                        <td className="px-5 py-2.5 text-right">{money(m.otherIncome)}</td>
-                        <td className="px-5 py-2.5 text-right">{money(m.expenses)}</td>
-                        <td className="px-5 py-2.5 text-right">{money(m.salaries)}</td>
-                        <td className={cn("px-5 py-2.5 text-right font-semibold", m.net < 0 ? "text-red-600" : "text-emerald-700 dark:text-emerald-300")}>
+                        <td data-cell="title" className="px-5 py-2.5 font-medium">{m.label}</td>
+                        <td data-label="Fees" className="px-5 py-2.5 text-right">{money(m.fees)}</td>
+                        <td data-label="Other income" className="px-5 py-2.5 text-right">{money(m.otherIncome)}</td>
+                        <td data-label="Expenses" className="px-5 py-2.5 text-right">{money(m.expenses)}</td>
+                        <td data-label="Salaries" className="px-5 py-2.5 text-right">{money(m.salaries)}</td>
+                        <td data-label="Net" data-cell="full" className={cn("px-5 py-2.5 text-right font-semibold", m.net < 0 ? "text-red-600" : "text-emerald-700 dark:text-emerald-300")}>
                           {formatCurrency(m.net)}
                         </td>
                       </tr>

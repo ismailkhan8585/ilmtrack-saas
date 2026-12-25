@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { CalendarClock, Plus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -52,6 +53,9 @@ export function TimetableGrid({
   const maxPeriod = Math.max(minPeriods, ...slots.map((s) => s.period), 0);
   const periods = Array.from({ length: maxPeriod }, (_, i) => i + 1);
   const today = (new Date().getDay() + 6) % 7;
+  const [picked, setPicked] = useState<number | null>(null);
+  // Phones show one day at a time, starting with today (or the first school day).
+  const day = picked ?? (shownDays.includes(today) ? today : shownDays[0]);
 
   if (periods.length === 0) {
     return (
@@ -63,11 +67,80 @@ export function TimetableGrid({
   }
 
   return (
-    <div className="scrollbar-thin overflow-x-auto">
-      <table className="w-full min-w-[720px] border-separate border-spacing-1.5 text-sm">
+    <>
+    <div className="md:hidden">
+      <div role="tablist" aria-label="Day" className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+        {shownDays.map((d) => (
+          <button
+            key={d}
+            type="button"
+            role="tab"
+            aria-selected={d === day}
+            onClick={() => setPicked(d)}
+            className={cn(
+              "rounded-lg py-2 text-xs font-semibold transition",
+              d === day
+                ? "bg-brand-500 text-white shadow-sm dark:bg-brand-300 dark:text-brand-950"
+                : d === today
+                  ? "text-gold-700 dark:text-gold-300"
+                  : "text-slate-600 dark:text-slate-300"
+            )}
+          >
+            {DAY_LABELS[d].slice(0, 3)}
+          </button>
+        ))}
+      </div>
+      <p className="mb-2 mt-4 text-sm font-semibold text-slate-900 dark:text-white">
+        {DAY_LABELS[day]}
+        {day === today && <span className="ml-2 text-xs font-medium text-gold-700 dark:text-gold-300">Today</span>}
+      </p>
+      <ol className="space-y-2">
+        {periods.map((period) => {
+          const slot = slots.find((s) => s.day === day && s.period === period);
+          return (
+            <li key={period} className="flex items-stretch gap-3">
+              <span className="flex w-7 shrink-0 items-center font-display text-sm font-bold text-slate-400">P{period}</span>
+              {slot ? (
+                <div className={cn("flex min-w-0 flex-1 items-center gap-3 rounded-xl border px-3 py-2.5 text-xs", tintFor(slot.subject.name))}>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold leading-tight">{slot.subject.name}</p>
+                    <p className="mt-1 truncate opacity-80">
+                      {[showClass ? slot.class?.name : null, slot.teacher?.user.name].filter(Boolean).join(" · ") || "No teacher assigned"}
+                    </p>
+                  </div>
+                  <p className="tabular shrink-0 font-medium">
+                    {slot.startTime}–{slot.endTime}
+                  </p>
+                  {onDelete && (
+                    <button type="button" onClick={() => onDelete(slot.id)} aria-label={`Remove ${slot.subject.name}`} className="-mr-1 shrink-0 rounded-lg p-2">
+                      <X className="h-4 w-4" />
+                    </button>
+                  )}
+                </div>
+              ) : onAdd ? (
+                <button
+                  type="button"
+                  onClick={() => onAdd(day, period)}
+                  aria-label={`Add period ${period} on ${DAY_LABELS[day]}`}
+                  className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-300 text-xs font-medium text-slate-500 dark:border-slate-700"
+                >
+                  <Plus className="h-4 w-4" /> Add period
+                </button>
+              ) : (
+                <div className="flex h-12 flex-1 items-center rounded-xl bg-slate-50 px-3 text-xs text-slate-400 dark:bg-slate-800/30">Free</div>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+    <div className="scrollbar-thin hidden overflow-x-auto md:block">
+      <table className="w-full table-fixed border-separate border-spacing-1 text-sm xl:min-w-[720px] xl:table-auto xl:border-spacing-1.5">
         <thead>
           <tr>
-            <th className="w-16 px-2 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-400">Period</th>
+            <th className="w-9 px-1 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-400 xl:w-16 xl:px-2">
+              <span className="max-xl:sr-only">Period</span>
+            </th>
             {shownDays.map((d) => (
               <th
                 key={d}
@@ -84,7 +157,7 @@ export function TimetableGrid({
         <tbody>
           {periods.map((period) => (
             <tr key={period}>
-              <td className="px-2 align-middle font-display text-sm font-bold text-slate-400">P{period}</td>
+              <td className="px-1 align-middle xl:px-2 font-display text-sm font-bold text-slate-400">P{period}</td>
               {shownDays.map((day) => {
                 const slot = slots.find((s) => s.day === day && s.period === period);
                 if (!slot) {
@@ -107,19 +180,19 @@ export function TimetableGrid({
                 }
                 return (
                   <td key={day} className="h-20 align-top">
-                    <div className={cn("group relative h-full min-h-20 rounded-xl border p-2.5 text-xs", tintFor(slot.subject.name))}>
-                      <p className="pr-4 text-sm font-semibold leading-tight">{slot.subject.name}</p>
+                    <div className={cn("group relative h-full min-h-20 rounded-xl border p-2 text-xs break-words xl:p-2.5", tintFor(slot.subject.name))}>
+                      <p className="text-xs font-semibold leading-tight xl:pr-4 xl:text-sm">{slot.subject.name}</p>
                       <p className="tabular mt-0.5 opacity-75">
                         {slot.startTime}–{slot.endTime}
                       </p>
                       {showClass && slot.class && <p className="mt-1 font-medium">{slot.class.name}</p>}
-                      {slot.teacher?.user.name && <p className="mt-1 truncate opacity-80">{slot.teacher.user.name}</p>}
+                      {slot.teacher?.user.name && <p className={cn("mt-1 truncate opacity-80", onDelete && "max-xl:pr-4")}>{slot.teacher.user.name}</p>}
                       {onDelete && (
                         <button
                           type="button"
                           onClick={() => onDelete(slot.id)}
                           aria-label={`Remove ${slot.subject.name}`}
-                          className="absolute right-1.5 top-1.5 rounded-md p-0.5 opacity-0 transition hover:bg-black/10 group-hover:opacity-100 focus:opacity-100"
+                          className="absolute right-1 rounded-md max-xl:bottom-1 xl:right-1.5 xl:top-1.5 p-0.5 opacity-0 transition [@media(hover:none)]:opacity-100 hover:bg-black/10 group-hover:opacity-100 focus:opacity-100"
                         >
                           <X className="h-3.5 w-3.5" />
                         </button>
@@ -133,5 +206,6 @@ export function TimetableGrid({
         </tbody>
       </table>
     </div>
+    </>
   );
 }

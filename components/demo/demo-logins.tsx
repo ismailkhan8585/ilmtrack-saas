@@ -37,9 +37,9 @@ export function DemoLogins({ callbackUrl = "/dashboard" }: { callbackUrl?: strin
   return (
     <div>
       <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gold-700 dark:text-gold-300">Live demo · no sign-up</p>
-      <h2 className="mt-2 font-display text-3xl font-bold text-slate-900 dark:text-white">Explore as…</h2>
+      <h2 className="mt-2 font-display text-2xl font-bold sm:text-3xl text-slate-900 dark:text-white">Explore as…</h2>
       <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Pick a role and you&apos;re in. Each one has its own dashboard.</p>
-      <div className="mt-6 grid gap-2.5">
+      <div className="mt-5 grid gap-2.5 sm:mt-6">
         {(Object.keys(DEMO_ACCOUNTS) as DemoRole[]).map((role) => {
           const a = DEMO_ACCOUNTS[role];
           const Icon = ICONS[role];
@@ -50,7 +50,7 @@ export function DemoLogins({ callbackUrl = "/dashboard" }: { callbackUrl?: strin
               disabled={busy !== null}
               onClick={() => enter(role)}
               className={cn(
-                "group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-brand-400/50",
+                "group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 text-left sm:gap-4 sm:p-4 transition hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-brand-400/50",
                 busy === role && "border-brand-400 ring-4 ring-brand-100 dark:ring-slate-800"
               )}
             >

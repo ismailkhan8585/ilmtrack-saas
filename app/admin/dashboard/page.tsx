@@ -96,7 +96,7 @@ function Dashboard({ data }: { data: DashboardData }) {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="stat-grid grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatsCard
           title="Active students"
           value={kpis.students.toLocaleString()}
@@ -130,14 +130,14 @@ function Dashboard({ data }: { data: DashboardData }) {
 
       <OpsStrip ops={data.ops} />
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader className="flex-row items-start justify-between space-y-0">
             <div>
               <CardTitle>Fee collection</CardTitle>
               <CardDescription className="mt-1">Payments received over the last six months</CardDescription>
             </div>
-            <Link href="/admin/reports/fee-report" className="text-sm font-semibold text-brand-600 hover:underline dark:text-brand-200">
+            <Link href="/admin/reports/fee-report" className="shrink-0 pl-3 text-sm font-semibold text-brand-600 hover:underline dark:text-brand-200">
               Full report
             </Link>
           </CardHeader>
@@ -157,11 +157,11 @@ function Dashboard({ data }: { data: DashboardData }) {
 
       {data.branches && <BranchComparison rows={data.branches} />}
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader className="flex-row items-center justify-between space-y-0">
             <CardTitle>Recent payments</CardTitle>
-            <Link href="/admin/fees/ledger" className="text-sm font-semibold text-brand-600 hover:underline dark:text-brand-200">
+            <Link href="/admin/fees/ledger" className="shrink-0 pl-3 text-sm font-semibold text-brand-600 hover:underline dark:text-brand-200">
               Ledger
             </Link>
           </CardHeader>
@@ -175,7 +175,7 @@ function Dashboard({ data }: { data: DashboardData }) {
                     href={`/admin/students/${p.student.id}`}
                     className="flex items-center gap-3 rounded-xl px-2 py-3 transition hover:bg-slate-50 dark:hover:bg-slate-800/60"
                   >
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
                       <HandCoins className="h-4 w-4" />
                     </span>
                     <span className="min-w-0 flex-1">
@@ -185,7 +185,7 @@ function Dashboard({ data }: { data: DashboardData }) {
                         {data.branches ? ` · ${p.student.branch.name}` : ""}
                       </span>
                     </span>
-                    <span className="text-right">
+                    <span className="shrink-0 text-right">
                       <span className="tabular block text-sm font-semibold text-slate-900 dark:text-white">{formatCurrency(p.amount)}</span>
                       <span className="block text-[11px] text-slate-400">
                         {formatDistanceToNow(p.paidAt, { addSuffix: true })}
@@ -201,7 +201,7 @@ function Dashboard({ data }: { data: DashboardData }) {
         <Card>
           <CardHeader className="flex-row items-center justify-between space-y-0">
             <CardTitle>Notice board</CardTitle>
-            <Link href="/admin/notices" className="text-sm font-semibold text-brand-600 hover:underline dark:text-brand-200">
+            <Link href="/admin/notices" className="shrink-0 pl-3 text-sm font-semibold text-brand-600 hover:underline dark:text-brand-200">
               Post notice
             </Link>
           </CardHeader>
@@ -233,7 +233,7 @@ function Dashboard({ data }: { data: DashboardData }) {
 function BranchComparison({ rows }: { rows: DashboardData["branches"] & object }) {
   return (
     <Card className="p-0">
-      <div className="flex items-center justify-between gap-4 p-6 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-[var(--card-pad)] pb-4 sm:gap-4">
         <div>
           <h3 className="font-display text-lg font-semibold text-slate-900 dark:text-white">Campus performance</h3>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">This month, side by side. Open a campus to manage it.</p>
@@ -259,7 +259,7 @@ function BranchComparison({ rows }: { rows: DashboardData["branches"] & object }
         />
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] text-sm">
+          <table className="card-table w-full text-sm sm:min-w-[760px]">
             <thead>
               <tr className="border-y border-slate-100 bg-slate-50/70 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/40">
                 <th className="px-6 py-3">Campus</th>
@@ -276,7 +276,7 @@ function BranchComparison({ rows }: { rows: DashboardData["branches"] & object }
                 const rate = b.billedThisMonth > 0 ? (b.collectedThisMonth / b.billedThisMonth) * 100 : null;
                 return (
                   <tr key={b.id} className="transition hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                    <td className="px-6 py-3.5">
+                    <td data-cell="title" className="px-6 py-3.5">
                       <div className="flex items-center gap-3">
                         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-xs font-bold text-brand-600 dark:bg-slate-800 dark:text-brand-200">
                           {b.code.slice(0, 3)}
@@ -290,16 +290,16 @@ function BranchComparison({ rows }: { rows: DashboardData["branches"] & object }
                         </div>
                       </div>
                     </td>
-                    <td className="tabular px-4 py-3.5 text-right font-medium">{b.students.toLocaleString()}</td>
-                    <td className="tabular px-4 py-3.5 text-right font-medium">{b.teachers}</td>
-                    <td className="tabular px-4 py-3.5 text-right font-medium">{formatCompactCurrency(b.collectedThisMonth)}</td>
-                    <td className="px-4 py-3.5">
+                    <td data-label="Students" className="tabular px-4 py-3.5 text-right font-medium">{b.students.toLocaleString()}</td>
+                    <td data-label="Teachers" className="tabular px-4 py-3.5 text-right font-medium">{b.teachers}</td>
+                    <td data-label="Collected" data-cell="full" className="tabular px-4 py-3.5 text-right font-medium">{formatCompactCurrency(b.collectedThisMonth)}</td>
+                    <td data-label="Collection rate" className="px-4 py-3.5">
                       <Meter value={rate} label={`${b.name} collection rate`} />
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td data-label="Attendance today" className="px-4 py-3.5">
                       <Meter value={b.attendanceRate} tone="good" label={`${b.name} attendance today`} />
                     </td>
-                    <td className="px-4 py-3.5 text-right">
+                    <td data-cell="actions" className="px-4 py-3.5 text-right">
                       <SwitchBranchButton branchId={b.id} />
                     </td>
                   </tr>
@@ -329,11 +329,11 @@ function OpsStrip({ ops }: { ops: DashboardData["ops"] }) {
   ];
 
   return (
-    <div className="grid gap-4 lg:grid-cols-3">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-3">
       <Card className="p-0 lg:col-span-2">
         <div className="grid grid-cols-2 divide-slate-100 sm:grid-cols-3 xl:grid-cols-5 dark:divide-slate-800">
           {items.map((i) => (
-            <Link key={i.href} href={i.href} className="group flex flex-col gap-1 rounded-2xl p-4 transition hover:bg-slate-50 dark:hover:bg-slate-800/50">
+            <Link key={i.href} href={i.href} className="group flex flex-col gap-1 rounded-2xl p-4 transition max-sm:last:col-span-2 max-sm:last:flex-row max-sm:last:items-center max-sm:last:justify-between hover:bg-slate-50 dark:hover:bg-slate-800/50">
               <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
                 <i.icon className="h-3.5 w-3.5" /> {i.label}
               </span>

@@ -9,7 +9,7 @@ export function Footer({ school }: { school: PublicSchool }) {
     <footer className="bg-brand-950 text-white">
       <div className="mx-auto max-w-7xl px-6 py-16">
         <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-4">
-          <div className="lg:col-span-2">
+          <div className="min-w-0 lg:col-span-2">
             <Logo light name={school.name} subtitle={school.tagline ?? undefined} />
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/60">
               Nurturing knowledge, character and confidence{school.totals.branches > 1 ? ` across ${school.totals.branches} campuses` : ""}.

@@ -48,8 +48,8 @@ export function BranchSwitcher({
           className
         )}
       >
-        <MapPin className="h-4 w-4 text-gold-600" aria-hidden />
-        <span className="font-semibold text-slate-800 dark:text-slate-100">{label}</span>
+        <MapPin className="h-4 w-4 shrink-0 text-gold-600" aria-hidden />
+        <span className="truncate font-semibold text-slate-800 dark:text-slate-100">{label}</span>
       </div>
     );
   }

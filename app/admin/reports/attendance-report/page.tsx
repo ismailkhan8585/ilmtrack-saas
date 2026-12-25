@@ -52,7 +52,7 @@ export default async function AttendanceReportPage({ searchParams }: { searchPar
         <DataFetchError message={error ?? "Failed to load report"} />
       ) : (
         <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="stat-grid grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatsCard title="Attendance rate" value={report.summary.total ? `${report.summary.rate}%` : "—"} icon={CalendarCheck} tone="brand" hint="Present + late" />
             <StatsCard title="Present marks" value={report.summary.present + report.summary.late} icon={UserCheck} tone="emerald" hint={`${report.summary.late} late arrivals`} />
             <StatsCard title="Absences" value={report.summary.absent} icon={UserX} tone="rose" hint={`${report.summary.leave} on leave`} />

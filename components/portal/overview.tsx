@@ -35,7 +35,7 @@ export function StudentOverview({
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="stat-grid grid gap-4 sm:grid-cols-3">
         <StatsCard
           title="Attendance"
           value={attendance.rate === null ? "—" : `${attendance.rate}%`}

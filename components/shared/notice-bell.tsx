@@ -68,7 +68,7 @@ export function NoticeBell({ viewAllHref }: { viewAllHref: string }) {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-12 z-50 w-[22rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900">
+        <div className="absolute right-0 top-12 z-50 w-[22rem] overflow-hidden max-sm:fixed max-sm:inset-x-3 max-sm:top-14 max-sm:w-auto rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900">
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-slate-800">
             <p className="font-display font-semibold text-slate-900 dark:text-white">Notice board</p>
             <Link

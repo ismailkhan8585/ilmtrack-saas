@@ -54,7 +54,7 @@ export function NoticeCard({ notice, onDelete }: { notice: NoticeItem; onDelete?
           onClick={onDelete}
           aria-label={`Delete ${notice.title}`}
           className={cn(
-            "absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 opacity-0 transition hover:bg-red-50 hover:text-red-600 focus:opacity-100 group-hover:opacity-100 dark:hover:bg-red-500/10"
+            "absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 opacity-0 transition [@media(hover:none)]:opacity-100 hover:bg-red-50 hover:text-red-600 focus:opacity-100 group-hover:opacity-100 dark:hover:bg-red-500/10"
           )}
         >
           <Trash2 className="h-4 w-4" />

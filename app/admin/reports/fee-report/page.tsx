@@ -28,7 +28,7 @@ export default async function FeeReportPage() {
         <DataFetchError message={error ?? "Failed to load report"} />
       ) : (
         <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="stat-grid grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatsCard title="Total collected" value={formatCurrency(report.summary.totalCollected)} icon={Wallet} tone="emerald" hint={`${report.summary.paidCount} paid bills`} />
             <StatsCard title="Outstanding" value={formatCurrency(report.summary.totalOutstanding)} icon={AlertCircle} tone="rose" hint={`${report.summary.unpaidCount} unpaid bills`} />
             <StatsCard

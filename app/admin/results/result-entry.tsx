@@ -94,7 +94,7 @@ export function ResultEntry({ setup, initialExamId }: { setup: ResultSetup; init
 
   return (
     <div className="space-y-5">
-      <Card className="grid gap-4 p-5 md:grid-cols-4">
+      <Card className="grid grid-cols-2 gap-3 p-4 sm:gap-4 sm:p-5 md:grid-cols-4">
         <Field label="Class">
           <select
             className={selectClassName}
@@ -161,7 +161,7 @@ export function ResultEntry({ setup, initialExamId }: { setup: ResultSetup; init
         </p>
       ) : (
         <Card className="overflow-hidden p-0">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 dark:border-slate-800">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 sm:px-5 sm:py-4 dark:border-slate-800">
             <p className="text-sm text-slate-600 dark:text-slate-300">
               {loadingSaved ? (
                 "Loading saved marks…"
@@ -184,11 +184,17 @@ export function ResultEntry({ setup, initialExamId }: { setup: ResultSetup; init
             <table className="w-full text-sm">
               <thead className="bg-slate-50/70 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:bg-slate-800/40">
                 <tr>
-                  <th className="px-5 py-3">Student</th>
-                  <th className="w-32 px-3 py-3">Obtained</th>
-                  <th className="w-32 px-3 py-3">Total</th>
-                  <th className="w-24 px-3 py-3">%</th>
-                  <th className="w-20 px-3 py-3">Grade</th>
+                  <th className="px-3 py-3 sm:px-5">Student</th>
+                  <th className="w-20 px-1.5 py-3 sm:w-32 sm:px-3">
+                    <span className="sm:hidden">Marks</span>
+                    <span className="hidden sm:inline">Obtained</span>
+                  </th>
+                  <th className="w-20 px-1.5 py-3 sm:w-32 sm:px-3">Total</th>
+                  <th className="hidden w-24 px-3 py-3 sm:table-cell">%</th>
+                  <th className="w-12 px-1.5 py-3 sm:w-20 sm:px-3">
+                    <span className="sm:hidden">Gr.</span>
+                    <span className="hidden sm:inline">Grade</span>
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -199,34 +205,34 @@ export function ResultEntry({ setup, initialExamId }: { setup: ResultSetup; init
                   const bad = has && (pct === null || pct > 100 || Number(m.obtained) < 0);
                   return (
                     <tr key={s.id} className={cn(bad && "bg-red-50/60 dark:bg-red-500/5")}>
-                      <td className="px-5 py-2.5">
+                      <td className="px-3 py-2.5 sm:px-5">
                         <p className="font-medium text-slate-900 dark:text-white">{s.name}</p>
                         <p className="font-mono text-xs text-slate-500">{s.studentId}</p>
                       </td>
-                      <td className="px-3 py-2.5">
+                      <td className="px-1.5 py-2.5 sm:px-3">
                         <input
                           type="number"
                           inputMode="decimal"
                           min={0}
                           aria-label={`Marks obtained by ${s.name}`}
-                          className={cn(selectClassName, "h-9", bad && "border-red-400")}
+                          className={cn(selectClassName, "h-10 px-2 sm:h-9 sm:px-3", bad && "border-red-400")}
                           value={m.obtained}
                           placeholder="—"
                           onChange={(e) => update(s.id, "obtained", e.target.value)}
                         />
                       </td>
-                      <td className="px-3 py-2.5">
+                      <td className="px-1.5 py-2.5 sm:px-3">
                         <input
                           type="number"
                           min={1}
                           aria-label={`Total marks for ${s.name}`}
-                          className={cn(selectClassName, "h-9")}
+                          className={cn(selectClassName, "h-10 px-2 sm:h-9 sm:px-3")}
                           value={m.total}
                           onChange={(e) => update(s.id, "total", e.target.value)}
                         />
                       </td>
-                      <td className="tabular px-3 py-2.5 text-slate-600 dark:text-slate-300">{pct === null ? "—" : `${Math.round(pct)}%`}</td>
-                      <td className="px-3 py-2.5 font-display font-bold text-brand-600 dark:text-brand-200">
+                      <td className="tabular hidden px-3 py-2.5 text-slate-600 sm:table-cell dark:text-slate-300">{pct === null ? "—" : `${Math.round(pct)}%`}</td>
+                      <td className="px-1.5 py-2.5 font-display sm:px-3 font-bold text-brand-600 dark:text-brand-200">
                         {pct === null || bad ? "—" : calculateGrade(pct)}
                       </td>
                     </tr>
